@@ -3,6 +3,7 @@
 # This is a simple text search, not proof of bugs; it can miss cases (false negatives) or be noisy (false positives).
 # Patterns spanning multiple lines are not detected.
 # Usage: scripts/scan-risky-patterns.sh [directory=.]
+# Exit status: 0 complete, 2 failed or incomplete search.
 set -euo pipefail
 
 DIR="${1:-.}"
@@ -22,40 +23,32 @@ else
   exit 2
 fi
 
+# shellcheck source=_search-common.sh
+HERE="${BASH_SOURCE[0]%/*}"
+if [ "$HERE" = "${BASH_SOURCE[0]}" ]; then HERE=.; fi
+. "$HERE/_search-common.sh"
+INCOMPLETE=0
+
 search() {
   # $1 = regex pattern (ERE). Output: file:line:text
-  # Skip hidden files (rg default) and credential-like names so scan output is safe to paste.
-  if command -v rg >/dev/null 2>&1; then
-    "$TIMEOUT_CMD" 30 rg -n --glob '!.git' --glob '!node_modules' --glob '!vendor' \
-      --glob '!dist' --glob '!build' --glob '!.venv' --glob '!venv' --glob '!.ssh' --glob '!.aws' \
-      --glob '!.env' --glob '!.env.*' --glob '!*.pem' --glob '!*.p12' --glob '!id_rsa' --glob '!id_rsa.*' \
-      --glob '!*secret*' --glob '!*credential*' --glob '!.netrc' --glob '!.npmrc' \
-      --glob '!*.lock' --glob '!*.min.*' -e "$1" "$DIR" </dev/null
-  else
-    "$TIMEOUT_CMD" 30 grep -rnIE --exclude-dir=.git --exclude-dir=node_modules --exclude-dir=vendor \
-      --exclude-dir=dist --exclude-dir=build --exclude-dir=.venv --exclude-dir=venv \
-      --exclude-dir=.ssh --exclude-dir=.aws \
-      --exclude='.env' --exclude='.env.*' --exclude='*.pem' --exclude='*.p12' --exclude='id_rsa' \
-      --exclude='*secret*' --exclude='*credential*' --exclude='.netrc' --exclude='.npmrc' \
-      --exclude='*.lock' --exclude='*.min.*' -e "$1" "$DIR" </dev/null
-  fi
+  search_files "$REGEX_FLAG" "$1"
 }
 
 section() {
-  local title="$1" pattern="$2" out status line count=0
+  local title="$1" pattern="$2" out status=0 line count=0
   echo
   echo "=== $title ==="
-  if out=$(search "$pattern" | head -n "$((MAX + 1))"); then
-    status=0
-  else
-    status=$?
+  out=$(search "$pattern" | cut_lines | awk -v maximum="$((MAX + 1))" 'NR <= maximum') || status=$?
+  case "$status" in
+    0|1) ;;
+    # Some paths could not be read: keep the matches and the other sections, but never call it complete.
+    2) INCOMPLETE=1 ;;
+    *) echo "Search failed for '$title' (status $status); empty output is not evidence of no matches." >&2; return 2 ;;
+  esac
+  if [ -z "$out" ]; then
+    if [ "$status" -eq 2 ]; then echo "(no match in readable files; the search is incomplete)"; else echo "(none)"; fi
+    return 0
   fi
-  # 1 means no matches; 141 is SIGPIPE after head has collected enough matches.
-  if [ "$status" -ne 0 ] && [ "$status" -ne 1 ] && [ "$status" -ne 141 ]; then
-    echo "Search failed for '$title' (status $status); empty output is not evidence of no matches." >&2
-    return 2
-  fi
-  if [ -z "$out" ]; then echo "(none)"; return 0; fi
   while IFS= read -r line; do
     count=$((count + 1))
     if [ "$count" -gt "$MAX" ]; then
@@ -92,3 +85,7 @@ section "Disabled safeguards (skipped tests, ignored lint/types)" \
 
 echo
 echo "Done. Each line is only a candidate; inspect context before drawing conclusions."
+if [ "$INCOMPLETE" -eq 1 ]; then
+  echo "INCOMPLETE: some paths could not be read (see the errors above)." >&2
+  exit 2
+fi

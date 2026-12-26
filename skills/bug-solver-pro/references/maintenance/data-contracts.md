@@ -52,4 +52,4 @@ Loading rejects duplicate JSON keys. Validation finds structural drift; it does 
 
 ## Ranking rules
 
-Queries and documents are lowercased, stop words are removed, and common English inflections are folded. The same term statistics are used before and after filtering. One meaningful term, or at most 50% coverage, is weak. Weak results never become plan hypotheses. When changing the rules or keywords, run `tests/test_retrieval_quality.py`, which includes unrelated queries that must not match.
+Queries and documents are lowercased, stop words are removed, and common English inflections are folded. The same term statistics are used before and after filtering. One meaningful term, or at most 50% coverage, is weak. Results above that are listed first, then rows are ordered by score. Weak results never become plan hypotheses. When changing the rules or keywords, run `tests/test_retrieval_quality.py`, which includes unrelated queries that must not match.

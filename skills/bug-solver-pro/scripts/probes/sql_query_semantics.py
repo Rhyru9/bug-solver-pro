@@ -4,12 +4,14 @@
 Python standard library only. No production database, files, network or migrations.
 """
 
+from contextlib import closing
 import json
 import sqlite3
 
 
 def probe():
-    with sqlite3.connect(":memory:") as database:
+    # sqlite3's own context manager ends a transaction; it does not close the connection.
+    with closing(sqlite3.connect(":memory:")) as database:
         database.executescript("""
             CREATE TABLE orders (id INTEGER PRIMARY KEY, amount INTEGER NOT NULL);
             INSERT INTO orders VALUES (1, 100), (2, 100), (3, 30);

@@ -12,6 +12,9 @@ ALIASES = {
     "asp-net-core": "aspnet-core", "aspnetcore": "aspnet-core",
     "actix": "actix-web", "actixweb": "actix-web",
     "ruby-on-rails": "rails", "gin-gonic": "gin",
+    "express-js": "express", "expressjs": "express", "nuxt-js": "nuxt", "nuxtjs": "nuxt", "hono-js": "hono",
+    "fast-api": "fastapi", "springboot": "spring", "asp-net": "aspnet-core", "aspnet": "aspnet-core",
+    "ef-core": "aspnet-core", "efcore": "aspnet-core", "entity-framework-core": "aspnet-core",
 }
 
 
@@ -23,7 +26,9 @@ def framework_context(name, root=SKILL_ROOT):
     guides = sorted((root / "references/languages").glob("*/frameworks/*/guide.md"))
     canonical_names = {path.parent.name for path in guides}
     if slug not in canonical_names:
-        slug = ALIASES.get(slug, slug)
+        # Accept a major version such as 'Vue 3'; it selects the module, not version-specific advice.
+        unversioned = re.sub(r"-?v?[0-9]+$", "", slug)
+        slug = ALIASES.get(slug) or ALIASES.get(unversioned) or unversioned or slug
     matches = [path.parent for path in guides if path.parent.name == slug]
     if not matches:
         available = ", ".join(sorted(canonical_names))

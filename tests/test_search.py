@@ -191,7 +191,7 @@ class ShellScanTests(unittest.TestCase):
             executable = root / "timeout"
             executable.write_text("#!/bin/bash\nexit 124\n")
             executable.chmod(0o755)
-            (root / "head").symlink_to(shutil.which("head"))
+            (root / "awk").symlink_to(shutil.which("awk"))
             result = self.run_scan(directory, directory)
             self.assertEqual(result.returncode, 2)
             self.assertIn("status 124", result.stderr)
@@ -210,7 +210,7 @@ class ShellScanTests(unittest.TestCase):
             executable = tools / "gtimeout"
             executable.write_text('#!/bin/bash\nshift\nexec "$@"\n')
             executable.chmod(0o755)
-            for command in ("head", "rg" if shutil.which("rg") else "grep"):
+            for command in ("awk", "rg" if shutil.which("rg") else "grep"):
                 (tools / command).symlink_to(shutil.which(command))
             result = self.run_scan(source, tools)
             self.assertEqual(result.returncode, 0, result.stderr)
@@ -231,7 +231,7 @@ class ShellScanTests(unittest.TestCase):
             executable = tools / "gtimeout"
             executable.write_text('#!/bin/bash\nshift\nexec "$@"\n')
             executable.chmod(0o755)
-            for command in ("head", "rg" if shutil.which("rg") else "grep"):
+            for command in ("awk", "rg" if shutil.which("rg") else "grep"):
                 (tools / command).symlink_to(shutil.which(command))
             result = self.run_scan(source, tools)
             self.assertEqual(result.returncode, 0, result.stderr)
@@ -251,7 +251,7 @@ class ShellScanTests(unittest.TestCase):
             executable = tools / "gtimeout"
             executable.write_text('#!/bin/bash\nshift\nexec "$@"\n')
             executable.chmod(0o755)
-            for command in ("head", "rg" if shutil.which("rg") else "grep"):
+            for command in ("awk", "rg" if shutil.which("rg") else "grep"):
                 (tools / command).symlink_to(shutil.which(command))
             for count, truncated in ((30, False), (31, True)):
                 with self.subTest(count=count):
