@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Protect the existing flow: record it before editing, fix inside it when possible, and ask the user before changing step order, adding a wait or lock in any component, or changing commit points, side effects, synchronous behavior, error handling or responses. `search.py --plan` repeats the reminder. The finish checklist and report template now cover it.
+
 ## 1.2.1
 
 - Redesign the README: install command first, a signal-trace header, a workflow diagram, and collapsible install details. The images have light and dark versions and ship in the plugin ZIP.

@@ -1,13 +1,14 @@
 # Fix Report (Use Relevant Sections)
 
 ## Outcome
-- Status: verified fix / candidate fix / mitigation.
+- Status: verified fix / candidate fix / mitigation / waiting for a flow decision.
 - Changed behavior and basis for the expectation:
 
 ## Cause and changes
 - Mechanism, invariant, evidence, and context:
 - Triggers/contributing factors and uncertainty:
 - Changes and why this boundary was chosen:
+- Existing flow: unchanged (how it was compared) / changed with approval (what and why):
 - Checked compatibility/data/effect/resource impacts:
 - Related bugs within scope / separate findings:
 

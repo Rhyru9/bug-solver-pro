@@ -17,7 +17,7 @@ Every change has a blast radius. Identify it **before** implementing a fix rathe
 
 ### C. Behavior others may depend on
 - Does anyone rely on the old behavior, including behavior considered a bug? Consumers may have adapted to longstanding bugs.
-- Does execution order, timing, or a side effect change?
+- Does execution order, timing, or a side effect change? For working cases, that is a [flow change](12-communication.md#changing-an-existing-flow) and needs the user's decision.
 
 ### D. Data
 - How do new rules treat **existing data**? Are migration, backfill, or legacy handling needed?

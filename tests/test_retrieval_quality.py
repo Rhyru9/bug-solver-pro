@@ -184,6 +184,11 @@ class RetrievalQualityTests(unittest.TestCase):
         self.assertIn("weak_match", qualities)
         self.assertEqual([row["pattern_id"] for row in investigation_plan(result)["hypotheses"]], [result["results"][0]["id"]])
 
+    def test_plan_reminds_to_ask_before_changing_the_flow(self):
+        for query in ("webhook retry duplicate", "zzz unknown symptom"):
+            with self.subTest(query=query):
+                self.assertIn("ask the user before editing", investigation_plan(search(query))["completion"])
+
     def test_common_framework_spellings_resolve(self):
         for name, slug in {"Express.js": "express", "Nuxt 3": "nuxt", "vue3": "vue", "SpringBoot": "spring", "ASP.NET": "aspnet-core",
                            "EF Core": "aspnet-core", "fast-api": "fastapi", "Next.js 15": "nextjs", "Rails 8": "rails"}.items():

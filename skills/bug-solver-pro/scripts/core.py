@@ -241,7 +241,7 @@ def investigation_plan(result):
             if applicable else
             "No sufficiently matched candidate. Map the actual failing flow using the exploration angles; do not force a catalog mechanism."
         ),
-        "completion": "Report observations, cause confidence, before/after checks, impact, and untested boundaries. A catalog match does not establish the cause.",
+        "completion": "If a repair changes the existing flow (step order, commit points, side effects, sync/async, error handling, responses), ask the user before editing. Report observations, cause confidence, before/after checks, impact, and untested boundaries. A catalog match does not establish the cause.",
     }
     if not applicable:
         plan["exploration"] = exploration_angles(result["domain"])
