@@ -48,26 +48,25 @@ class UsageTests(unittest.TestCase):
             self.assertNotIn(".env", result.stdout)
             self.assertNotIn("credentials.json", result.stdout)
 
-    def run_with_grep(self, root, symbol):
+    def run_with_grep(self, root, symbol, tools, **options):
         """Hide rg, so the fallback is tested on every machine."""
-        tools = Path(root).parent / "tools"
-        tools.mkdir()
+        tools = Path(tools)
         for name in ("grep", "awk", "sed", "tr", "mktemp", "rm", "cat", "find", "wc"):
             (tools / name).symlink_to(shutil.which(name))
         return subprocess.run(["/bin/bash", str(SCRIPT_DIR / "find-usages.sh"), symbol, str(root)],
-                              capture_output=True, text=True, env={**os.environ, "PATH": str(tools)})
+                              capture_output=True, env={**os.environ, "PATH": str(tools), "LC_ALL": "en_US.UTF-8"}, **options)
 
     def test_exclusions_hold_for_any_case_and_folder_with_both_search_programs(self):
         for backend in ("rg", "grep"):
             if backend == "rg" and not shutil.which("rg"):
                 continue
-            with self.subTest(backend=backend), tempfile.TemporaryDirectory() as directory:
+            with self.subTest(backend=backend), tempfile.TemporaryDirectory() as directory, tempfile.TemporaryDirectory() as tools:
                 # The project folder's own name must not exclude everything below it.
                 root = Path(directory) / "secret-santa"
                 for name in ("app.txt", "Secrets.yaml", "config/secrets/prod.yaml", "prod.env", "server.KEY", ".hidden/x.txt", "a.lock"):
                     (root / name).parent.mkdir(parents=True, exist_ok=True)
                     (root / name).write_text("marker_symbol\n")
-                result = self.run_helper("marker_symbol", root) if backend == "rg" else self.run_with_grep(root, "marker_symbol")
+                result = self.run_helper("marker_symbol", root) if backend == "rg" else self.run_with_grep(root, "marker_symbol", tools, text=True)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertIn(f"{root}/app.txt:1:marker_symbol", result.stdout)
                 for hidden in ("Secrets.yaml", "prod.yaml", "prod.env", "server.KEY", ".hidden", "a.lock"):
@@ -98,16 +97,20 @@ class UsageTests(unittest.TestCase):
                     self.assertEqual(found, variants)
 
     def test_invalid_utf8_and_huge_lines_do_not_break_the_report(self):
-        with tempfile.TemporaryDirectory() as directory:
+        with tempfile.TemporaryDirectory() as directory, tempfile.TemporaryDirectory() as tools:
             (Path(directory) / "tests").mkdir()
             (Path(directory) / "tests/latin.txt").write_bytes(b"caf\xe9 marker_symbol\n")
             (Path(directory) / "bundle.js").write_text("x" * 200_000 + " marker_symbol\n")
-            result = subprocess.run(["/bin/bash", str(SCRIPT_DIR / "find-usages.sh"), "marker_symbol", directory],
-                                    capture_output=True, env={**os.environ, "LC_ALL": "en_US.UTF-8"})
-            self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertIn(b"latin.txt", result.stdout.split(b"=== Tests mentioning")[1])
-            self.assertIn(b"bundle.js:1:", result.stdout)
-            self.assertLess(len(result.stdout), 5_000)
+            results = {"grep": self.run_with_grep(directory, "marker_symbol", tools)}
+            if shutil.which("rg"):
+                results["rg"] = subprocess.run(["/bin/bash", str(SCRIPT_DIR / "find-usages.sh"), "marker_symbol", directory],
+                                               capture_output=True, env={**os.environ, "LC_ALL": "en_US.UTF-8"})
+            for backend, result in results.items():
+                with self.subTest(backend=backend):
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertIn(b"latin.txt", result.stdout.split(b"=== Tests mentioning")[1])
+                    self.assertIn(b"bundle.js:1:", result.stdout)
+                    self.assertLess(len(result.stdout), 5_000)
 
     @unittest.skipIf(not hasattr(os, "geteuid") or os.geteuid() == 0, "Needs a user that file permissions restrict")
     def test_unreadable_file_keeps_results_but_is_not_complete(self):

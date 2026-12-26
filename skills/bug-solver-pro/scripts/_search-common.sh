@@ -39,7 +39,8 @@ search_files() {
   if [ "${SEARCH_CMD[0]}" = rg ]; then
     ${TIMEOUT_CMD:+"$TIMEOUT_CMD" 30} "${SEARCH_CMD[@]}" "$@" -- "$DIR" </dev/null
   else
-    (cd -- "$DIR" && ${TIMEOUT_CMD:+"$TIMEOUT_CMD" 30} "${SEARCH_CMD[@]}" "$@" . </dev/null) \
+    # C locale: in a UTF-8 locale grep -I takes a Latin-1 source file for binary and skips it without a word.
+    (export LC_ALL=C; cd -- "$DIR" && ${TIMEOUT_CMD:+"$TIMEOUT_CMD" 30} "${SEARCH_CMD[@]}" "$@" . </dev/null) \
       | SEARCH_ROOT="${DIR%/}" LC_ALL=C awk '{ print ENVIRON["SEARCH_ROOT"] substr($0, 2) }'
   fi
 }
