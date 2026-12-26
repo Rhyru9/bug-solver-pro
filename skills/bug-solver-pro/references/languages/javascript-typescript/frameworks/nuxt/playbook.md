@@ -14,7 +14,7 @@ Version scope matters: examples describe the APIs/modes named in each recipe. Id
 
 **Probe and falsifier:** Count server and browser calls for a cold direct load; compare useFetch/useAsyncData. Identical duplicate calls after payload reuse reject this explanation.
 
-**Repair and verify:** Use the appropriate payload-aware composable for page data and return defined data from its handler. Verify SSR, hydration, and navigation; duplicate reads do not justify making mutations run on mount. [Official contract](https://raw.githubusercontent.com/nuxt/nuxt/main/docs/1.getting-started/10.data-fetching.md).
+**Repair and verify:** Use the appropriate payload-aware composable for page data and return defined data from its handler. Verify SSR, hydration, and navigation; duplicate reads do not justify making mutations run on mount. [Official contract](https://nuxt.com/docs/getting-started/data-fetching).
 
 ## 2. Two components display each other's async data
 
@@ -22,7 +22,7 @@ Version scope matters: examples describe the APIs/modes named in each recipe. Id
 
 **Probe and falsifier:** Inspect keys and result identities while loading two resource IDs. Distinct keys with independent state reject this cause.
 
-**Repair and verify:** Choose keys that encode the intended resource identity and keep shared-key options consistent. Verify navigation between IDs and legitimate sharing; do not insert secrets into keys. [Official contract](https://raw.githubusercontent.com/nuxt/nuxt/main/docs/1.getting-started/10.data-fetching.md).
+**Repair and verify:** Choose keys that encode the intended resource identity and keep shared-key options consistent. Verify navigation between IDs and legitimate sharing; do not insert secrets into keys. [Official contract](https://nuxt.com/docs/getting-started/data-fetching).
 
 ## 3. One SSR visitor observes another visitor's state
 
@@ -30,4 +30,20 @@ Version scope matters: examples describe the APIs/modes named in each recipe. Id
 
 **Probe and falsifier:** Interleave two synthetic visitors in the same server process and trace state initialization. No shared mutation rejects this candidate.
 
-**Repair and verify:** Move request state into useState with an appropriate key or request-owned state. Keep its payload serializable. Verify isolation through SSR and hydration; process-local state is not durable shared storage. [Official contract](https://raw.githubusercontent.com/nuxt/nuxt/main/docs/1.getting-started/11.state-management.md).
+**Repair and verify:** Move request state into useState with an appropriate key or request-owned state. Keep its payload serializable. Verify isolation through SSR and hydration; process-local state is not durable shared storage. [Official contract](https://nuxt.com/docs/getting-started/state-management).
+
+## 4. Production ignores an environment variable
+
+**Mechanism:** Nuxt replaces a runtime configuration value only from a matching `NUXT_` variable whose key is declared in the configuration. The built server does not read `.env`.
+
+**Probe and falsifier:** List the declared keys and check only whether the matching variable exists. If the name matches and the process has it, reject this.
+
+**Repair and verify:** Declare the key, use the matching name and set it in the server environment. Keep secrets outside `public`. Verify one built artifact with two values. [Official contract](https://nuxt.com/docs/guide/going-further/runtime-config).
+
+## 5. Submit handler sends stale, repeated or no requests
+
+**Mechanism:** `useFetch` is meant for setup code, where it registers shared, keyed data. It is not a one-off request function for event handlers.
+
+**Probe and falsifier:** Count network requests per click and find where the composable is called. If it is called in setup only, reject this.
+
+**Repair and verify:** Use `$fetch` in the handler and refresh the related data afterward. Verify one request per action, the error path and a second click. [Official contract](https://nuxt.com/docs/api/composables/use-fetch).

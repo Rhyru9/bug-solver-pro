@@ -1,6 +1,6 @@
 # Django: get_or_create still inserts duplicates under concurrency
 
-Read with the [playbook](playbook.md). This closes a specific boundary gap identified in the [coverage audit](../../../../coverage/gap-audit.md); it is an authored technique, not an observed incident.
+Read with the [playbook](playbook.md). Authored technique, not an observed incident.
 
 **Mechanism and prerequisites:** Its atomicity relies on a database uniqueness constraint matching the lookup identity. An application-level existence check or model validation does not serialize two independent writers.
 

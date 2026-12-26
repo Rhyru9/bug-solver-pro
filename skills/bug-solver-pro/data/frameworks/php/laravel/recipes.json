@@ -34,6 +34,26 @@
       "evidence_kind": "heuristic"
     },
     {
+      "id": "laravel-recipe-04",
+      "domain": "lifecycle",
+      "keywords": "env null config cache production config:cache environment variable missing",
+      "references": [
+        "references/languages/php/frameworks/laravel/playbook.md"
+      ],
+      "heading": "## 4. Setting is null only in production",
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "laravel-recipe-05",
+      "domain": "lifecycle",
+      "keywords": "queue worker restart deploy old code stale queue:restart horizon",
+      "references": [
+        "references/languages/php/frameworks/laravel/playbook.md"
+      ],
+      "heading": "## 5. Queue workers still run the old code after deployment",
+      "evidence_kind": "heuristic"
+    },
+    {
       "id": "laravel-boundary",
       "domain": "security",
       "keywords": "orwhere tenant scope query boolean precedence grouping foreign data",

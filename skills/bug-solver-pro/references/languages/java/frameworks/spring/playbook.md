@@ -31,3 +31,27 @@ Version scope matters: examples describe the APIs/modes named in each recipe. Id
 **Probe and falsifier:** Inspect the actual proxy type and invocation target. Compare advice markers on the failing method and an interceptable entrypoint. Equal interception rejects this cause.
 
 **Repair and verify:** Place the advised operation on a method compatible with the selected proxy strategy and call through the bean. Avoid blanket modifier changes. Verify proxy-level invocation. [Official contract](https://docs.spring.io/spring-framework/reference/core/aop/proxying.html).
+
+## 4. Lazy association works in a web request but fails in a job
+
+**Mechanism:** Spring Boot keeps an `EntityManager` open for web requests by default, so lazy loading works there. Outside a request or transaction there is no open session.
+
+**Probe and falsifier:** Run the same code with `spring.jpa.open-in-view=false`, or outside a request. If the association loads, reject this.
+
+**Repair and verify:** Fetch what the use case needs inside the transaction, or return a projection. Verify the web path and the job path, and count queries. [Official contract](https://docs.spring.io/spring-boot/reference/data/sql.html).
+
+## 5. Transactional test passes although the write is invalid
+
+**Mechanism:** A transactional test rolls back. If nothing flushes the persistence context first, the SQL and its constraint checks never run.
+
+**Probe and falsifier:** Enable SQL logging and call `entityManager.flush()` before the assertion. If the statement had already run, reject this.
+
+**Repair and verify:** Flush, clear and re-read inside the test; use a committing test when commit-time behavior matters. Verify that the invalid case now fails. [Official contract](https://docs.spring.io/spring-framework/reference/testing/testcontext-framework/tx.html).
+
+## 6. One user's data appears in another user's response
+
+**Mechanism:** Beans are singletons by default, so a mutable field holding request data is shared by concurrent requests.
+
+**Probe and falsifier:** Hold request A after the field is written, run request B, then resume A. If A keeps its own value, reject this.
+
+**Repair and verify:** Pass the data as parameters or use a scope that matches its lifetime. Verify with overlapping requests, not sequential ones. [Official contract](https://docs.spring.io/spring-framework/reference/core/beans/factory-scopes.html).

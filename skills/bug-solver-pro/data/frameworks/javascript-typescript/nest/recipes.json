@@ -34,6 +34,26 @@
       "evidence_kind": "heuristic"
     },
     {
+      "id": "nest-recipe-04",
+      "domain": "lifecycle",
+      "keywords": "useglobalguards app_guard dependency injection undefined global guard",
+      "references": [
+        "references/languages/javascript-typescript/frameworks/nest/playbook.md"
+      ],
+      "heading": "## 4. Global guard cannot use an injected service",
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "nest-recipe-05",
+      "domain": "security",
+      "keywords": "classserializerinterceptor exclude plain object password leak serialization",
+      "references": [
+        "references/languages/javascript-typescript/frameworks/nest/playbook.md"
+      ],
+      "heading": "## 5. Excluded field still appears in the response",
+      "evidence_kind": "heuristic"
+    },
+    {
       "id": "nest-boundary",
       "domain": "contracts",
       "keywords": "runtime dto metadata validation pipe interface type erased malformed whitelist class",

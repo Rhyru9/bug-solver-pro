@@ -1,6 +1,6 @@
 # Spring: REQUIRES_NEW causes a stall only under load
 
-Read with the [playbook](playbook.md). This closes a specific boundary gap identified in the [coverage audit](../../../../coverage/gap-audit.md); it is an authored technique, not an observed incident.
+Read with the [playbook](playbook.md). Authored technique, not an observed incident.
 
 **Mechanism and prerequisites:** The outer transaction retains its connection while a proxied REQUIRES_NEW operation acquires another. Enough simultaneous outer holders can exhaust the pool and wait for inner acquisitions.
 

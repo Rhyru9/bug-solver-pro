@@ -34,6 +34,26 @@
       "evidence_kind": "heuristic"
     },
     {
+      "id": "express-recipe-04",
+      "domain": "security",
+      "keywords": "req.query array object duplicate parameter type string injection",
+      "references": [
+        "references/languages/javascript-typescript/frameworks/express/playbook.md"
+      ],
+      "heading": "## 4. Query parameter is sometimes an array or object",
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "express-recipe-05",
+      "domain": "control-flow",
+      "keywords": "route order param shadow users me id static path first match",
+      "references": [
+        "references/languages/javascript-typescript/frameworks/express/playbook.md"
+      ],
+      "heading": "## 5. A fixed path is handled by the parameter route",
+      "evidence_kind": "heuristic"
+    },
+    {
       "id": "express-boundary",
       "domain": "integration",
       "keywords": "raw body signature whitespace webhook hmac buffer bytes json parser middleware",

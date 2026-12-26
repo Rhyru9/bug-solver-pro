@@ -31,3 +31,19 @@ Version scope matters: examples describe the APIs/modes named in each recipe. Id
 **Probe and falsifier:** Inspect the failing dependency index/token and replace the implicated barrel import with a direct import in a local reproduction. If the token is unchanged, inspect module exports.
 
 **Repair and verify:** Separate shared tokens/constants from cyclic imports; use explicit injection tokens for interfaces. Use forwardRef only for a demonstrated provider cycle. Verify boot and actual resolution. [Official contract](https://docs.nestjs.com/faq/common-errors).
+
+## 4. Global guard cannot use an injected service
+
+**Mechanism:** A guard created with `useGlobalGuards(new Guard())` lives outside any module, so the container does not inject its dependencies.
+
+**Probe and falsifier:** Check how the instance is created and whether the dependency is undefined. If the container creates it, reject this.
+
+**Repair and verify:** Register the guard as a provider with the `APP_GUARD` token. Verify a protected and a public route in the full application, not only a unit test. [Official contract](https://docs.nestjs.com/guards).
+
+## 5. Excluded field still appears in the response
+
+**Mechanism:** `class-transformer` rules belong to a class. A plain object, such as a raw query result or a spread copy, carries none of them.
+
+**Probe and falsifier:** Check `result instanceof Dto` right before the return. If it is an instance and the interceptor runs, reject this.
+
+**Repair and verify:** Return an instance or map to an explicit response type. Verify the serialized body for single, list and nested results. [Official contract](https://docs.nestjs.com/techniques/serialization).

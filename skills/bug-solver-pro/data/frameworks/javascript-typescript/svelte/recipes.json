@@ -34,6 +34,26 @@
       "evidence_kind": "heuristic"
     },
     {
+      "id": "svelte-recipe-04",
+      "domain": "state",
+      "keywords": "map set $state sveltemap sveltereactivity collection not reactive",
+      "references": [
+        "references/languages/javascript-typescript/frameworks/svelte/playbook.md"
+      ],
+      "heading": "## 4. Changing a Map or Set does not update the view",
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "svelte-recipe-05",
+      "domain": "state",
+      "keywords": "effect_update_depth_exceeded infinite loop $effect read write untrack",
+      "references": [
+        "references/languages/javascript-typescript/frameworks/svelte/playbook.md"
+      ],
+      "heading": "## 5. Effect fails with a maximum update depth error",
+      "evidence_kind": "heuristic"
+    },
+    {
       "id": "svelte-boundary",
       "domain": "control-flow",
       "keywords": "effect async dependency await late read tracking synchronous capture",

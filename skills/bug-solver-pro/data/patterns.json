@@ -6,7 +6,7 @@
       "domain": "concurrency",
       "title": "Duplicate webhook or job effects",
       "signals": "A retried webhook or redelivered job sends two notifications or creates duplicate records.",
-      "keywords": "webhook job duplicate retry retries redelivery acknowledgement dedupe idempotency notification",
+      "keywords": "webhook job duplicate retry retries redelivery acknowledgement dedupe idempotency notification twice double repeated resend email message order click",
       "mechanism": "The same logical operation reaches effect creation more than once without an effective deduplication boundary.",
       "experiment": "In an isolated test replay one operation identity twice, including a lost acknowledgement after the first effect; inspect durable state and effect counts.",
       "falsifies": "A reliable trace shows distinct legitimate operation identities or exactly one effect for the replayed identity at every relevant boundary.",
@@ -63,7 +63,7 @@
       "domain": "concurrency",
       "title": "Saved state but missing notification or event",
       "signals": "Database state commits but a downstream notification or job is missing after a crash.",
-      "keywords": "commit publish event missing notification outbox crash acknowledgement queue event",
+      "keywords": "commit publish event missing notification outbox crash acknowledgement queue event rollback rolled back email send",
       "mechanism": "Durable state and event publication have a crash window with no adequate recovery mechanism.",
       "experiment": "In isolation stop execution between state commit and publish, restart, and check whether the intended event is recovered.",
       "falsifies": "The relevant state and pending event are durably recorded together and recovery delivers the event; investigate downstream consumption instead.",
@@ -82,7 +82,7 @@
       "domain": "state",
       "title": "Stale cache or replica disagrees with saved data",
       "signals": "A successful write is followed by an old value or different values from two endpoints.",
-      "keywords": "stale cache replica replication lag outdated freshness invalidation endpoint disagreement",
+      "keywords": "stale cache replica replication lag outdated freshness invalidation endpoint disagreement search index sync old value update refresh",
       "mechanism": "A read uses a projection whose key, invalidation, update ordering or freshness differs from the authoritative state.",
       "experiment": "For one isolated write compare authoritative state with each read path and version; bypass one projection at a time.",
       "falsifies": "The wrong value is already present in authoritative state before projection, or bypassing the inspected projection preserves the failure.",
@@ -141,7 +141,7 @@
       "domain": "state",
       "title": "Incorrect totals or rounding",
       "signals": "Totals differ from an independent calculation because rows repeat or units, precision or operation order differ.",
-      "keywords": "total totals amount rounding precision decimal float money sum units join",
+      "keywords": "total totals amount rounding precision decimal float money sum units join floating point cents currency equality",
       "mechanism": "A calculation changes multiplicity, representation, units or rounding at a boundary.",
       "experiment": "Calculate an expected result independently from raw fixture data, then compare row multiplicity, units and intermediate values.",
       "falsifies": "The independent oracle agrees with intermediate and final values for the failing input; revisit the expected business rule.",
@@ -180,7 +180,7 @@
       "domain": "contracts",
       "title": "Client fails after response contract change",
       "signals": "An old client fails after a backend changes response fields, types, error codes or ordering.",
-      "keywords": "client frontend response payload field type contract compatibility deployment consumer",
+      "keywords": "client frontend response payload field type contract compatibility deployment consumer enum value unknown old mobile",
       "mechanism": "Producer and consumer use incompatible observable contracts during version skew or deployment.",
       "experiment": "Compare captured old/new sanitized payloads with both consumer versions and inspect the first violated expectation.",
       "falsifies": "Payloads satisfy the actual consumer contract and failure occurs before or outside the changed boundary.",
@@ -198,7 +198,7 @@
       "domain": "performance",
       "title": "Memory or handles grow across repeated work",
       "signals": "Memory grows after repeated requests or session reuse; listeners, connections or handles are retained.",
-      "keywords": "memory heap leak retained retention listener handle connection resource growth",
+      "keywords": "memory heap leak retained retention listener handle connection resource growth file descriptor socket days gradually",
       "mechanism": "A lifetime or cleanup path retains resources beyond intended ownership or leaves growth unbounded.",
       "experiment": "Compare equivalent repeated workloads after warmup; profile retained objects and count handles after success, error and cancellation.",
       "falsifies": "Resources stabilize within the workload contract and the measured growth is temporary allocation that is reclaimed.",
@@ -216,7 +216,7 @@
       "domain": "performance",
       "title": "Slow endpoint as data or query count grows",
       "signals": "Latency grows with returned rows or repeated database queries; workload size differs between healthy and failing cases.",
-      "keywords": "slow latency n1 n+1 query queries database index plan throughput",
+      "keywords": "slow latency n1 n+1 query queries database index plan throughput list many",
       "mechanism": "Repeated boundary calls, query plans or data growth amplify work or waiting per operation.",
       "experiment": "For comparable fixtures measure query count and plans plus time spent in CPU, I/O, locks and queues; vary one workload dimension.",
       "falsifies": "Query work remains bounded and traced latency arises at a different resource or external wait boundary.",
@@ -542,7 +542,7 @@
       "domain": "control-flow",
       "title": "Loop never advances toward completion",
       "signals": "A retry loop, parser or traversal repeats the same state or cycles indefinitely.",
-      "keywords": "infinite loop hang termination progress cycle recursion visited retry parser advances",
+      "keywords": "infinite loop hang termination progress cycle recursion visited retry parser advances stack overflow",
       "mechanism": "A reachable iteration neither changes the progress measure nor exits under its stop condition.",
       "experiment": "Trace a bounded number of state transitions and inspect the progress measure for a minimal failing input.",
       "falsifies": "Each transition advances or exits under the intended invariant; inspect external waiting instead.",
@@ -641,7 +641,7 @@
       "domain": "concurrency",
       "title": "Concurrent edits overwrite each other",
       "signals": "Two readers update the same value and one successful change disappears.",
-      "keywords": "lost update overwrite concurrent edit version compare swap optimistic increment counter",
+      "keywords": "lost update overwrite concurrent edit version compare swap optimistic increment counter race condition wrong count",
       "mechanism": "A stale read is written back without an effective conflict or atomic update boundary.",
       "experiment": "Pause two writers after reading the same version, then release both and inspect versions and final state.",
       "falsifies": "The actual boundary detects conflicts or atomically preserves both permitted updates.",
@@ -661,7 +661,7 @@
       "domain": "concurrency",
       "title": "Operations wait on each other and stop progressing",
       "signals": "Two operations hold resources the other needs, or nested lock acquisition blocks completion.",
-      "keywords": "deadlock lock ordering cycle wait mutex nested transaction thread synchronization",
+      "keywords": "deadlock lock ordering cycle wait mutex nested transaction thread synchronization bulk update database",
       "mechanism": "The resource wait graph contains a cycle or an unresolvable self-dependency.",
       "experiment": "Capture resource ownership and waits, then force the suspected acquisition sequence in isolation.",
       "falsifies": "No wait cycle exists and a single external wait or finite contention explains the observed stall.",
@@ -681,7 +681,7 @@
       "domain": "concurrency",
       "title": "Older asynchronous result replaces newer state",
       "signals": "A delayed request or event overwrites a more recent result or sequence.",
-      "keywords": "out order older newer response stale async event sequence monotonic version late update",
+      "keywords": "out order older newer response stale async event sequence monotonic version late update events processed",
       "mechanism": "Completion order is used as logical freshness without an ordering or version invariant.",
       "experiment": "Force the older operation to finish after the newer one and inspect identities, versions and final state.",
       "falsifies": "The boundary preserves intended version order and late completions cannot overwrite newer state.",
@@ -874,7 +874,7 @@
       "domain": "security",
       "title": "An alternate path bypasses an access decision",
       "signals": "A protected action works through a secondary route or authorization is checked against the wrong resource.",
-      "keywords": "authorization access permission role policy bypass route resource identity privilege denied allowed",
+      "keywords": "authorization access permission role policy bypass route resource identity privilege denied allowed idor another other user object owner view",
       "mechanism": "A reachable operation does not enforce its authorization contract at the invariant owner.",
       "experiment": "Using isolated identities and fixtures compare equivalent operations through each relevant entrypoint and inspect decision inputs.",
       "falsifies": "Every reached entrypoint enforces the intended resource and actor policy before effects.",
@@ -985,7 +985,7 @@
       "domain": "performance",
       "title": "Nested retries multiply downstream attempts",
       "signals": "One request produces many dependency calls, exceeds a deadline or overloads a recovering service.",
-      "keywords": "retry deadline amplification nested attempts backoff jitter budget overload layers",
+      "keywords": "retry deadline amplification nested attempts backoff jitter budget overload layers storm 429",
       "mechanism": "Independent retry layers multiply attempts without a shared deadline, admission or operation budget.",
       "experiment": "Count attempts by one operation across client, service and SDK while a local dependency fails predictably; compare layer combinations.",
       "falsifies": "The expected attempt budget is respected and the observed excess work originates before those retry layers.",
@@ -1031,6 +1031,456 @@
         "references/21-data-and-query-semantics.md",
         "references/19-causal-decision-procedure.md",
         "references/20-composed-failures.md"
+      ],
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "condition-mismatch",
+      "domain": "control-flow",
+      "title": "Condition selects the wrong branch",
+      "signals": "A rule applies to the wrong customers, a discount is skipped, or a feature flag takes the opposite branch.",
+      "keywords": "condition boolean inverted negation precedence and or branch if else switch case missing fallthrough flag rule discount logic wrong",
+      "mechanism": "An inverted, mis-grouped or incomplete condition maps at least one input class to a branch the requirement does not intend.",
+      "experiment": "Write the required decision table from the requirement, then evaluate the actual condition for one input per row, including combined and unlisted cases.",
+      "falsifies": "Every row reaches the required branch with the values observed in the failing case; inspect the inputs to the condition instead.",
+      "verification": "Test each decision row, especially the combinations that differ between the old and new condition.",
+      "limits": "The condition may be correct while its input is stale, coerced or missing; confirm observed operand values first.",
+      "references": [
+        "references/02-root-cause-analysis.md",
+        "references/01-code-mapping.md",
+        "references/19-causal-decision-procedure.md"
+      ],
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "event-feedback-loop",
+      "domain": "control-flow",
+      "title": "An effect triggers its own trigger again",
+      "signals": "Saving a record fires a hook, webhook or sync that saves it again, so updates or messages repeat without end.",
+      "keywords": "feedback loop listener hook trigger signal observer webhook sync bidirectional echo recursive update endless repeat storm",
+      "mechanism": "An operation emits an event whose handler performs the same kind of operation without recognizing its own origin or an unchanged value.",
+      "experiment": "Perform one update in isolation with a bounded handler count and record the origin and value of each resulting write.",
+      "falsifies": "One update causes a finite, expected chain and later writes carry independent external origins.",
+      "verification": "Check a self-originated change, a genuine external change and an unchanged value.",
+      "limits": "Repeated writes can also come from retries or duplicate delivery; compare operation identities before adding a loop guard.",
+      "references": [
+        "references/04-anti-fix-chain.md",
+        "references/06-concurrency-transactions.md",
+        "references/20-composed-failures.md"
+      ],
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "scheduled-run-overlap",
+      "domain": "concurrency",
+      "title": "Scheduled work overlaps, runs on every instance, or never runs",
+      "signals": "A cron job executes once per instance, a slow run overlaps the next, or a schedule silently stops.",
+      "keywords": "cron schedule scheduler scheduled job multiple instances replica overlap missed skipped run nightly timer leader stopped silently",
+      "mechanism": "Trigger ownership is undefined: each process schedules the work, a run outlasts its interval, or no live process owns the schedule.",
+      "experiment": "Record schedule time, instance identity, start and finish for several intervals with two instances and one deliberately slow run in isolation.",
+      "falsifies": "Each due time maps to one completed run on one owner, including across restart and slow execution.",
+      "verification": "Verify single ownership, overlap policy, missed-run policy after downtime, and an alert when no run completes.",
+      "limits": "A single scheduler removes duplicates but not overlap or missed runs; schedule timezone is a separate check.",
+      "references": [
+        "references/06-concurrency-transactions.md",
+        "references/05-desync-angles.md",
+        "references/16-hard-to-trace-debugging.md"
+      ],
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "constraint-rejection",
+      "domain": "state",
+      "title": "Database rejects a write that the application considers valid",
+      "signals": "An insert fails with a foreign key, unique, check or not-null violation although input validation passed.",
+      "keywords": "foreign key constraint violation unique check not null insert delete parent child reference sequence primary key integrity",
+      "mechanism": "Write order, missing parents, deleted references, reset sequences or legacy rows make actual state disagree with application assumptions.",
+      "experiment": "Capture the constraint name and offending values, then read the referenced or conflicting rows in the same transaction context.",
+      "falsifies": "The named constraint's referenced and conflicting state is as the application assumed; inspect mapping of the submitted values.",
+      "verification": "Check valid order, concurrent parent deletion, legacy rows and conflict handling without weakening the constraint.",
+      "limits": "The constraint often reports a real earlier defect; removing it hides corruption. Confirm the rule itself is intended.",
+      "references": [
+        "references/07-data-migrations-cache.md",
+        "references/06-concurrency-transactions.md",
+        "references/05-desync-angles.md"
+      ],
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "implicit-scope-omitted",
+      "domain": "state",
+      "title": "A query path omits an implicit filter",
+      "signals": "Soft-deleted, archived, draft or out-of-scope records appear in a report, export, count or search.",
+      "keywords": "soft delete deleted archived hidden draft scope filter default raw query report export count appear reappear visible",
+      "mechanism": "A default filter is applied by one access layer, while raw, joined, aggregated or background queries bypass it.",
+      "experiment": "Create one included and one excluded record, then compare the final SQL and selected identities on each affected path.",
+      "falsifies": "All paths emit the same required filter and exclude the control record; inspect stale projections or caching next.",
+      "verification": "Check list, detail, count, join, export and job paths, plus the roles allowed to see excluded records.",
+      "limits": "Some audit and administrator paths include these records intentionally; establish the contract per path.",
+      "references": [
+        "references/05-desync-angles.md",
+        "references/21-data-and-query-semantics.md",
+        "references/01-code-mapping.md"
+      ],
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "duplicate-rule-drift",
+      "domain": "state",
+      "title": "Copies of one rule produce different answers",
+      "signals": "Two endpoints, a report and a screen show different totals or statuses for the same record.",
+      "keywords": "duplicate logic copy drift inconsistent disagree different endpoint report screen calculation formula rule same record mismatch",
+      "mechanism": "The same business rule is implemented in several places and only some copies changed.",
+      "experiment": "Feed one fixed record through each implementation and compare inputs, intermediate values and results at the first difference.",
+      "falsifies": "All implementations share the same code and inputs; compare data source, cache and time of reading instead.",
+      "verification": "Check every consumer of the rule against one independent oracle, including imports, jobs and historical records.",
+      "limits": "Similar-looking calculations may have legitimately different contracts; confirm that they promise the same value.",
+      "references": [
+        "references/04-anti-fix-chain.md",
+        "references/05-desync-angles.md",
+        "references/03-blast-radius.md"
+      ],
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "dependency-behavior-change",
+      "domain": "contracts",
+      "title": "Dependency or runtime upgrade changes behavior",
+      "signals": "Code that did not change starts failing after a library, runtime, driver or lockfile upgrade.",
+      "keywords": "upgrade dependency library package version runtime driver lockfile changed default breaking deprecated minor bump transitive behavior",
+      "mechanism": "The resolved version changed a default, an error type, ordering or a transitive dependency on which the application relied.",
+      "experiment": "Diff resolved versions between healthy and failing builds, then change only the suspected package in an isolated copy and replay the same input.",
+      "falsifies": "The failure follows the application revision with identical resolved versions, or persists with the earlier version restored.",
+      "verification": "Test the relied-upon behavior directly at the chosen version and check other callers of the changed default.",
+      "limits": "Pinning the old version is mitigation; security and compatibility needs may require adapting to the new contract.",
+      "references": [
+        "references/14-stack-semantics.md",
+        "references/08-contracts-and-deploy.md",
+        "references/04-anti-fix-chain.md"
+      ],
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "cross-origin-rejection",
+      "domain": "contracts",
+      "title": "Browser blocks a request that works outside the browser",
+      "signals": "An API call succeeds from curl but the browser reports a CORS, preflight or mixed-content failure.",
+      "keywords": "cors preflight options origin browser blocked header allow credentials cross site curl mixed content",
+      "mechanism": "The response to the preflight or actual request does not satisfy the browser's cross-origin rules for that origin, method, headers or credentials mode.",
+      "experiment": "Capture the preflight and actual exchange, including error responses and redirects, and compare each required header with the request.",
+      "falsifies": "Both exchanges satisfy the policy for the exact origin and credentials mode; inspect application or network errors instead.",
+      "verification": "Check allowed and disallowed origins, credentialed requests and error responses that bypass the header middleware.",
+      "limits": "A missing header is often a side effect of an earlier 4xx/5xx or proxy response. Do not reflect arbitrary origins with credentials.",
+      "references": [
+        "references/08-contracts-and-deploy.md",
+        "references/01-code-mapping.md",
+        "references/02-root-cause-analysis.md"
+      ],
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "comparison-semantics",
+      "domain": "representation",
+      "title": "Values are ordered or compared by the wrong rule",
+      "signals": "Version 10 sorts before 9, case changes the result, or equal-looking values are not equal.",
+      "keywords": "sort sorting sorted order compare comparison comparator lexicographic numeric string version natural collation case equality hash equal",
+      "mechanism": "Comparison uses a representation or comparator that differs from the domain's ordering or equality.",
+      "experiment": "Compare the failing pair directly in each layer, recording runtime types, collation and comparator result, including reversed operands.",
+      "falsifies": "All layers use the required types and ordering for the failing pair; inspect the source sequence or pagination next.",
+      "verification": "Check boundary pairs, ties, mixed types, null ordering and comparator consistency.",
+      "limits": "Database and application collations may differ deliberately; decide which layer owns the ordering.",
+      "references": [
+        "references/14-stack-semantics.md",
+        "references/05-desync-angles.md",
+        "references/02-root-cause-analysis.md"
+      ],
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "positional-mapping",
+      "domain": "representation",
+      "title": "Values land in the wrong field",
+      "signals": "Import or a function call puts correct values into the wrong columns, parameters or units.",
+      "keywords": "csv import export column columns header position positional swapped argument parameter mapping field shifted delimiter wrong value unit",
+      "mechanism": "Values are bound by position or a stale name mapping while the order, delimiter, header or parameter list differs.",
+      "experiment": "Send a record whose fields contain distinguishable marker values and record the binding after each parsing or mapping step.",
+      "falsifies": "Each marker reaches its named destination for the failing layout; inspect later transformations instead.",
+      "verification": "Check reordered, missing and extra columns, quoted delimiters, and swapped same-type parameters.",
+      "limits": "Rows already stored by the faulty mapping need separate recovery; fixing the parser does not repair them.",
+      "references": [
+        "references/01-code-mapping.md",
+        "references/07-data-migrations-cache.md",
+        "references/14-stack-semantics.md"
+      ],
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "shutdown-interruption",
+      "domain": "lifecycle",
+      "title": "Work is lost when a process stops or is replaced",
+      "signals": "Requests fail or jobs disappear during deploy, scale-down or restart.",
+      "keywords": "graceful shutdown sigterm drain in flight inflight requests drop dropped lost restart rollout scale terminate worker interrupted deploy",
+      "mechanism": "The process exits, or is still receiving traffic, before accepted work is completed, returned to its queue or persisted.",
+      "experiment": "Stop an isolated instance while one marked request and one job are mid-operation, then trace signal, readiness, acknowledgement and final state.",
+      "falsifies": "New work stops before exit and every accepted item completes or is redelivered; inspect the caller or balancer instead.",
+      "verification": "Check in-flight work, forced termination after the grace period, and redelivery without duplicate effects.",
+      "limits": "Longer grace periods do not protect against crashes; durable acceptance and idempotent resumption are separate guarantees.",
+      "references": [
+        "references/06-concurrency-transactions.md",
+        "references/08-contracts-and-deploy.md",
+        "references/20-composed-failures.md"
+      ],
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "clock-disagreement",
+      "domain": "integration",
+      "title": "Clocks disagree about validity or order",
+      "signals": "A fresh token is rejected as expired or not yet valid, or events from two machines appear in the wrong order.",
+      "keywords": "clock skew drift ntp time expired not yet valid token jwt timestamp ordering machine server ttl",
+      "mechanism": "Issuer and verifier, or two writers, compare timestamps from clocks whose offset exceeds the tolerated margin.",
+      "experiment": "Record issuer time, verifier time and the compared claims for one failing operation, then replay with a controlled clock offset.",
+      "falsifies": "Both clocks agree within tolerance at failure and the comparison still rejects; inspect units, timezone or key selection.",
+      "verification": "Check values just inside and outside the allowed margin in both directions.",
+      "limits": "Large tolerance weakens expiry. Seconds-versus-milliseconds and timezone errors look similar but need different repairs.",
+      "references": [
+        "references/05-desync-angles.md",
+        "references/16-hard-to-trace-debugging.md",
+        "references/14-stack-semantics.md"
+      ],
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "poison-message",
+      "domain": "integration",
+      "title": "One failing message blocks or endlessly recycles a queue",
+      "signals": "A consumer is stuck on the same message, or the same job fails and is redelivered repeatedly.",
+      "keywords": "poison message queue consumer stuck dead letter dlq redeliver requeue partition offset blocked retry forever malformed job",
+      "mechanism": "A message that can never succeed is retried without a terminal disposition, blocking its partition or consuming all capacity.",
+      "experiment": "In an isolated queue, place one permanently invalid message before a valid one and trace attempts, acknowledgement and progress of the valid one.",
+      "falsifies": "The invalid message reaches a terminal disposition within its limit and valid messages progress.",
+      "verification": "Check permanent and transient failures, attempt limits, dead-letter visibility and safe replay.",
+      "limits": "Dropping or skipping messages can lose required work; ordering guarantees constrain what may be skipped.",
+      "references": [
+        "references/06-concurrency-transactions.md",
+        "references/20-composed-failures.md",
+        "references/15-evidence-and-experiments.md"
+      ],
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "stale-connection-reuse",
+      "domain": "integration",
+      "title": "A reused connection was already closed by the peer",
+      "signals": "Occasional connection reset, broken pipe or socket hang up errors appear, often on the first request after idle time.",
+      "keywords": "connection reset socket hang up broken pipe keepalive keep alive idle timeout econnreset closed peer firewall load balancer pooled",
+      "mechanism": "A pooled connection outlives the peer's or an intermediary's idle timeout, so the next request uses a closed connection.",
+      "experiment": "Hold one connection idle just below and just above each configured timeout, then send a request and record which side closed first.",
+      "falsifies": "Failures occur on fresh connections or independently of idle time; inspect peer restarts, limits or protocol errors.",
+      "verification": "Check idle reuse, peer restart and burst traffic; retry only operations that are safe to repeat.",
+      "limits": "A reset does not show whether a non-idempotent request was processed.",
+      "references": [
+        "references/14-stack-semantics.md",
+        "references/06-concurrency-transactions.md",
+        "references/16-hard-to-trace-debugging.md"
+      ],
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "intermediary-limit",
+      "domain": "integration",
+      "title": "A proxy or gateway rejects or cuts a request",
+      "signals": "Clients see 413, 502, 503 or 504 while the application logs success or no request at all.",
+      "keywords": "proxy gateway 502 503 504 413 nginx load balancer ingress cdn upstream body size header buffer timeout limit rejected",
+      "mechanism": "An intermediary's size, header, timeout, health or routing rule differs from what the application accepts.",
+      "experiment": "Send the same request through and around the intermediary in an authorized environment and match its log with the application's by request identity.",
+      "falsifies": "The application itself emits the failing response, or bypassing the intermediary does not change the result.",
+      "verification": "Check sizes and durations around the limit, upstream restart and streaming responses.",
+      "limits": "Raising a timeout can hide slow work and leave the operation running after the client has given up.",
+      "references": [
+        "references/01-code-mapping.md",
+        "references/08-contracts-and-deploy.md",
+        "references/15-evidence-and-experiments.md"
+      ],
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "reconnect-gap",
+      "domain": "integration",
+      "title": "Updates are missed while a subscriber is disconnected",
+      "signals": "After a WebSocket, stream or listener reconnects, the client stays out of date or lacks some messages.",
+      "keywords": "websocket reconnect disconnect subscription subscribe stream sse event missed lost gap resume offset realtime live listener",
+      "mechanism": "Events emitted between disconnection and resubscription are neither replayed nor covered by a fresh snapshot.",
+      "experiment": "Disconnect a test subscriber, emit one numbered event, reconnect and compare received sequence numbers and final state.",
+      "falsifies": "The missing event is replayed or included in a snapshot after reconnect; inspect filtering or client state handling.",
+      "verification": "Check events before, during and just after reconnect, duplicate replay and prolonged disconnection.",
+      "limits": "Some channels promise only best-effort delivery; establish whether the product requires completeness.",
+      "references": [
+        "references/06-concurrency-transactions.md",
+        "references/05-desync-angles.md",
+        "references/20-composed-failures.md"
+      ],
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "session-cookie-scope",
+      "domain": "security",
+      "title": "Login succeeds but the next request is anonymous",
+      "signals": "Users are logged out immediately, enter a login redirect loop, or a cookie is set but not sent.",
+      "keywords": "login session cookie redirect loop lost logged out samesite secure domain path cross site anonymous signin sticky store",
+      "mechanism": "The session cookie is rejected or not sent for the next request's scheme, host, path or site, or the receiving instance cannot read the session.",
+      "experiment": "Trace one login: Set-Cookie attributes, the browser's stored cookie, the next request's Cookie header and the session lookup on the serving instance.",
+      "falsifies": "The cookie is sent and resolves to the authenticated session; inspect the authorization or redirect condition.",
+      "verification": "Check the deployed scheme and domains, multiple instances, expiry and logout.",
+      "limits": "Do not relax cookie protections to make the symptom disappear; match attributes to the required navigation flow.",
+      "references": [
+        "references/01-code-mapping.md",
+        "references/02-root-cause-analysis.md",
+        "references/05-desync-angles.md"
+      ],
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "input-interpreted-as-code",
+      "domain": "security",
+      "title": "Input changes the meaning of a query, command or template",
+      "signals": "A name containing a quote breaks a query, or special characters alter a command, path, filter or rendered page.",
+      "keywords": "injection sql quote apostrophe escape escaping special character interpolation concatenation command shell template html xss syntax",
+      "mechanism": "Untrusted text is concatenated into an interpreted language instead of being passed as data.",
+      "experiment": "In an isolated fixture send a harmless value containing the language's delimiter and inspect the final statement and bound parameters.",
+      "falsifies": "The value remains bound data at the interpreter boundary and the statement structure is unchanged.",
+      "verification": "Check delimiters, legitimate special characters, identifiers that cannot be parameterized, and other callers.",
+      "limits": "Escaping for one context does not protect another; removing characters may corrupt legitimate names.",
+      "references": [
+        "references/01-code-mapping.md",
+        "references/02-root-cause-analysis.md",
+        "references/08-contracts-and-deploy.md"
+      ],
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "consumer-lag",
+      "domain": "performance",
+      "title": "Backlog grows because completion is slower than arrival",
+      "signals": "Queue depth or processing delay keeps growing although consumers report success.",
+      "keywords": "queue backlog lag depth growing grow consumer throughput slow arrival rate delay partition concurrency behind processing",
+      "mechanism": "Sustained arrival rate exceeds completion rate because of slower work, uneven partitions, limited concurrency or repeated attempts.",
+      "experiment": "Measure arrivals, first attempts, retries, completions and time per item by partition over the same interval.",
+      "falsifies": "Completion keeps up with arrival per partition; the apparent backlog comes from delayed or invisible messages or the metric itself.",
+      "verification": "Verify the backlog drains at realistic arrival rates without exhausting downstream resources.",
+      "limits": "Adding consumers can move the bottleneck to a database or break ordering; find the limiting resource first.",
+      "references": [
+        "references/15-evidence-and-experiments.md",
+        "references/06-concurrency-transactions.md",
+        "references/16-hard-to-trace-debugging.md"
+      ],
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "query-plan-change",
+      "domain": "performance",
+      "title": "The same query suddenly uses a slower plan",
+      "signals": "One query becomes slow without a code change, or only for some parameter values.",
+      "keywords": "query plan regression index not used unused scan statistics analyze parameter sniffing slow suddenly optimizer selectivity cast function",
+      "mechanism": "Data distribution, statistics, parameter values, type conversion or an unusable predicate makes the optimizer choose a costlier access path.",
+      "experiment": "Compare actual plans, estimated and actual rows, and bound parameter types for a fast and a slow execution on comparable data.",
+      "falsifies": "Plans and row counts are equivalent; investigate locks, I/O, connection waits or result transfer.",
+      "verification": "Check representative common and rare parameters, write cost of any new index, and plan stability at realistic volume.",
+      "limits": "A small development dataset normally produces a different plan; some plan commands execute the statement.",
+      "references": [
+        "references/15-evidence-and-experiments.md",
+        "references/21-data-and-query-semantics.md",
+        "references/07-data-migrations-cache.md"
+      ],
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "schema-change-lock",
+      "domain": "performance",
+      "title": "A migration blocks live traffic",
+      "signals": "Requests time out while a migration, index build or backfill runs on a large table.",
+      "keywords": "migration ddl lock alter table large index build backfill block blocked timeout live traffic schema change waiting",
+      "mechanism": "The schema operation holds or waits for a lock conflicting with live statements, and later statements queue behind it.",
+      "experiment": "On a realistic isolated copy hold a long transaction, start the migration and inspect holders and waiters by session.",
+      "falsifies": "No conflicting lock or wait appears while the slowdown occurs; inspect I/O, replication or application errors.",
+      "verification": "Check lock duration and timeout, retry after failure, concurrent writers and partial or invalid objects left behind.",
+      "limits": "Lock behavior depends on engine, version and statement; an online option may still need a brief exclusive lock.",
+      "references": [
+        "references/07-data-migrations-cache.md",
+        "references/06-concurrency-transactions.md",
+        "references/08-contracts-and-deploy.md"
+      ],
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "host-resource-limit",
+      "domain": "performance",
+      "title": "The process hits a host or container limit",
+      "signals": "A process is killed without an application error, or writes fail because disk, memory or descriptors run out.",
+      "keywords": "oom killed out of memory container limit disk full space file descriptor too many open files quota exit 137 cgroup evicted ulimit",
+      "mechanism": "Actual usage exceeds an operating-system, container or runtime limit that the application does not observe or handle.",
+      "experiment": "Correlate exit reason and limit with usage over time, then reproduce with a lower limit and a bounded workload in isolation.",
+      "falsifies": "Usage remains below every applicable limit at failure; inspect signals, health checks or application exits.",
+      "verification": "Check peak and sustained load, cleanup after failure, and behavior when the limit is reached.",
+      "limits": "Raising the limit is appropriate for legitimate peaks but only postpones a leak; distinguish them by usage after work completes.",
+      "references": [
+        "references/15-evidence-and-experiments.md",
+        "references/16-hard-to-trace-debugging.md",
+        "references/14-stack-semantics.md"
+      ],
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "uncontrolled-nondeterminism",
+      "domain": "testing",
+      "title": "Result depends on an uncontrolled random, clock or ordering source",
+      "signals": "The same input sometimes gives another result, in tests or production, without shared state being involved.",
+      "keywords": "nondeterministic nondeterminism random seed intermittent map iteration order hash unordered current date uuid concurrency ci only flaky",
+      "mechanism": "The result depends on a random value, current time, unspecified iteration or query order, or completion order that no contract fixes.",
+      "experiment": "Record and fix one source at a time, seed, clock, ordering or completion order, and replay the failing input with that value.",
+      "falsifies": "The result varies with all identified sources controlled; inspect hidden history, shared state or environment.",
+      "verification": "Check several seeds, date boundaries and permutations; assert only what the contract promises.",
+      "limits": "Fixing the seed can hide a product defect; decide whether the variation itself is allowed.",
+      "references": [
+        "references/09-testing-verification.md",
+        "references/16-hard-to-trace-debugging.md",
+        "references/15-evidence-and-experiments.md"
+      ],
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "effective-configuration",
+      "domain": "diagnosis",
+      "title": "The running process does not use the configured value",
+      "signals": "A setting or environment variable is present but ignored, missing in one container, or not applied until restart.",
+      "keywords": "configuration config setting environment variable env missing undefined ignored reload not applied precedence default override container restart secret",
+      "mechanism": "Precedence, scope, naming, type parsing, build-time inlining or caching makes the effective value differ from the edited one.",
+      "experiment": "Report the source and a redacted form of the effective value inside the failing process, then trace the order in which sources are applied.",
+      "falsifies": "The failing process uses the intended value from the intended source; inspect how the value is consumed.",
+      "verification": "Check absent, empty, invalid and overridden values, plus reload or restart behavior.",
+      "limits": "Never print secret values. A silent default can hide missing configuration; decide whether startup should fail.",
+      "references": [
+        "references/14-stack-semantics.md",
+        "references/05-desync-angles.md",
+        "references/08-contracts-and-deploy.md"
+      ],
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "lost-fix",
+      "domain": "diagnosis",
+      "title": "A previously fixed bug returns",
+      "signals": "A bug that was closed appears again after a merge, release or rollback.",
+      "keywords": "came back returned reappeared recurring recurrence again fixed merge rebase hotfix rollback branch reverted regression bug closed old",
+      "mechanism": "The repair is absent from the running revision, covers only one path, or existing data still contains the earlier corruption.",
+      "experiment": "Check whether the fix commit is an ancestor of the running revision and whether its lines survived, then replay the original failing case.",
+      "falsifies": "The fix is present and the original case passes; treat the new report as another trigger or mechanism.",
+      "verification": "Keep a regression test for the original trigger on every maintained branch and check affected stored data.",
+      "limits": "The same symptom does not prove the same cause; compare failure signatures before reapplying the patch.",
+      "references": [
+        "references/04-anti-fix-chain.md",
+        "references/03-blast-radius.md",
+        "references/09-testing-verification.md"
       ],
       "evidence_kind": "heuristic"
     }

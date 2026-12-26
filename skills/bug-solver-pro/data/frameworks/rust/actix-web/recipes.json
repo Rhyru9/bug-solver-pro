@@ -34,6 +34,26 @@
       "evidence_kind": "heuristic"
     },
     {
+      "id": "actix-web-recipe-04",
+      "domain": "performance",
+      "keywords": "blocking handler worker thread web::block sleep latency stall",
+      "references": [
+        "references/languages/rust/frameworks/actix-web/playbook.md"
+      ],
+      "heading": "## 4. One slow handler freezes part of the traffic",
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "actix-web-recipe-05",
+      "domain": "control-flow",
+      "keywords": "wrap order reverse middleware registration auth logger session",
+      "references": [
+        "references/languages/rust/frameworks/actix-web/playbook.md"
+      ],
+      "heading": "## 5. Middleware sees data that should already be set, but is missing",
+      "evidence_kind": "heuristic"
+    },
+    {
       "id": "actix-web-boundary",
       "domain": "performance",
       "keywords": "worker factory connection pool multiplied replicas database capacity budget",

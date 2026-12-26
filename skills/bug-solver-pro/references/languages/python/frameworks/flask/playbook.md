@@ -31,3 +31,19 @@ Version scope matters: examples describe the APIs/modes named in each recipe. Id
 **Probe and falsifier:** Fail before acquisition, after acquisition, and during the view. Observe which exception survives. Correct cleanup in all cases rejects this mechanism.
 
 **Repair and verify:** Make teardown conditional on resources actually acquired and safe on partial setup. Preserve the original exception; verify closure exactly once. [Official contract](https://flask.palletsprojects.com/en/stable/reqcontext/).
+
+## 4. Nested session change disappears on the next request
+
+**Mechanism:** Flask's session detects assignment to its own keys, not changes inside a nested list or dictionary.
+
+**Probe and falsifier:** Check `session.modified` after the nested change and look for `Set-Cookie`. If it is already true and the cookie was sent, reject this.
+
+**Repair and verify:** Assign a new value to the key or set `session.modified = True`. Verify with a second request that reads the value. [Official contract](https://flask.palletsprojects.com/en/stable/api/).
+
+## 5. Blueprint error handler ignores unknown URLs
+
+**Mechanism:** A routing 404 happens before a blueprint is chosen, so the blueprint's 404 handler does not run for it. It does run for `abort(404)` inside its own views.
+
+**Probe and falsifier:** Request an unknown URL under the prefix and a view that calls `abort(404)`. If both reach the blueprint handler, reject this.
+
+**Repair and verify:** Register an application-level handler that chooses the format by path or negotiation. Verify both kinds of 404. [Official contract](https://flask.palletsprojects.com/en/stable/errorhandling/).

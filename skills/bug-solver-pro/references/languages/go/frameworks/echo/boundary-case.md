@@ -1,6 +1,6 @@
 # Echo: Client disconnects but downstream calls keep consuming resources
 
-Read with the [playbook](playbook.md). This closes a specific boundary gap identified in the [coverage audit](../../../../coverage/gap-audit.md); it is an authored technique, not an observed incident.
+Read with the [playbook](playbook.md). Authored technique, not an observed incident.
 
 **Mechanism and prerequisites:** Request-scoped cancellation reaches downstream code only when the request context is propagated and observed. A background context or a non-context-aware API can sever that link; cancellation does not undo committed effects.
 

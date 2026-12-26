@@ -31,3 +31,19 @@ Version scope matters: examples describe the APIs/modes named in each recipe. Id
 **Probe and falsifier:** In an isolated handler test, submit an extra internal flag and inspect bound versus persisted state. If it is never writable, inspect another path.
 
 **Repair and verify:** Use a dedicated request DTO and explicit mapping to server-owned fields; validation alone is not an allowlist. Verify unexpected fields cannot change internal state. [Official contract](https://echo.labstack.com/guide/binding/).
+
+## 4. Handler fails but the client receives 200
+
+**Mechanism:** Echo turns a returned error into a response. A handler that logs the error and returns `nil` reports success with an empty body.
+
+**Probe and falsifier:** Force the failure and log the handler's return value. If a non-nil error is returned, inspect the error handler instead.
+
+**Repair and verify:** Return the error, wrapped with context, and map it in one place. Verify status, body and that no success response was written first. [Official contract](https://echo.labstack.com/guide/error-handling/).
+
+## 5. Rewritten path still matches the old route
+
+**Mechanism:** `Use` middleware runs after routing, so changing the path there does not select another route. `Pre` middleware runs before routing.
+
+**Probe and falsifier:** Log the matched route and the request path inside the middleware. If the new path was set before routing, reject this.
+
+**Repair and verify:** Move rewrites and slash handling to `Pre`. Verify the old path, the new path and an unknown path. [Official contract](https://pkg.go.dev/github.com/labstack/echo/v4).

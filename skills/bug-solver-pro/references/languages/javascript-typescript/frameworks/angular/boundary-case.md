@@ -1,6 +1,6 @@
 # Angular: An interceptor changes the payload on a retried request
 
-Read with the [playbook](playbook.md). This closes a specific boundary gap identified in the [coverage audit](../../../../coverage/gap-audit.md); it is an authored technique, not an observed incident.
+Read with the [playbook](playbook.md). Authored technique, not an observed incident.
 
 **Mechanism and prerequisites:** HttpRequest cloning/immutability does not deeply protect its body object. An interceptor that pushes into a nested array can modify the caller's DTO and accumulate changes if invoked again.
 

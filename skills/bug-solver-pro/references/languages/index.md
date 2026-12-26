@@ -1,31 +1,27 @@
-# Language and framework modules
+# Stack index
 
-For concrete framework debugging techniques, use the [framework playbook index](../frameworks/index.md). Each framework has `playbook.md` with mechanisms, discriminators, and repair/verification patterns; `guide.md` maps wider boundaries and `docs.md` supports unresolved contracts and version differences.
+Pick the stack that executes the failing path, not every stack in the repository. `python3 "<skill-root>/scripts/detect_stack.py" <project>` lists declared candidates.
 
-Select modules from the system actually executing, not only file extensions. Confirm runtime, resolved dependencies, build mode, and worker topology using [stack semantics](../14-stack-semantics.md).
+**Reading order:** language guide (traps, diagnostic commands) → framework `playbook.md` (recipes) → `boundary-case.md` (one deeper trap) → `guide.md` (wider mapping) → `docs.md` (official contracts). Stop as soon as a recipe matches the evidence. A matching recipe is still a hypothesis until its probe supports it.
 
-1. Read the relevant language guide below.
-2. If the failing path uses a listed framework, open its local playbook from the framework index or guide, and select a recipe matching actual evidence. Combine relevant modules for mixed stacks (for example, Next.js and React), reading only implicated boundaries.
-3. Use the shared diagnosis references for causal reasoning, impact, and verification. These modules supply stack-specific questions, not established causes.
-4. For an unlisted stack or version, continue with [stack semantics](../14-stack-semantics.md) and [adaptive research](../13-research-adaptive.md). Missing coverage never blocks diagnosis or warrants silently substituting another framework.
+Open a language's library traps when an ORM, queue or HTTP client owns the first wrong value. `search.py` does not index guides or library files.
 
-| Language | Framework modules |
-|---|---|
-| [JavaScript / TypeScript](javascript-typescript/guide.md) | [Express](javascript-typescript/frameworks/express/guide.md), [NestJS](javascript-typescript/frameworks/nest/guide.md), [React](javascript-typescript/frameworks/react/guide.md), [Next.js](javascript-typescript/frameworks/nextjs/guide.md), [Vue](javascript-typescript/frameworks/vue/guide.md), [Nuxt](javascript-typescript/frameworks/nuxt/guide.md), [Svelte](javascript-typescript/frameworks/svelte/guide.md), [SvelteKit](javascript-typescript/frameworks/sveltekit/guide.md), [Angular](javascript-typescript/frameworks/angular/guide.md), [Hono](javascript-typescript/frameworks/hono/guide.md) |
-| [Python](python/guide.md) | [Django](python/frameworks/django/guide.md), [FastAPI](python/frameworks/fastapi/guide.md), [Flask](python/frameworks/flask/guide.md) |
-| [PHP](php/guide.md) | [Laravel](php/frameworks/laravel/guide.md), [Symfony](php/frameworks/symfony/guide.md) |
-| [Java](java/guide.md) | [Spring](java/frameworks/spring/guide.md) |
-| [C# / .NET](csharp/guide.md) | [ASP.NET Core](csharp/frameworks/aspnet-core/guide.md) |
-| [Go](go/guide.md) | [Gin](go/frameworks/gin/guide.md), [Echo](go/frameworks/echo/guide.md) |
-| [Rust](rust/guide.md) | [Axum](rust/frameworks/axum/guide.md), [Actix Web](rust/frameworks/actix-web/guide.md) |
-| [Ruby](ruby/guide.md) | [Rails](ruby/frameworks/rails/guide.md) |
+All four framework files sit in the same folder: `references/languages/<language>/frameworks/<framework>/`.
 
-## Ownership and extension
+| Language | Libraries | Framework playbooks |
+|---|---|---|
+| [JavaScript / TypeScript](javascript-typescript/guide.md) | [traps](javascript-typescript/libraries.md) | [Express](javascript-typescript/frameworks/express/playbook.md) · [NestJS](javascript-typescript/frameworks/nest/playbook.md) · [Hono](javascript-typescript/frameworks/hono/playbook.md) · [React](javascript-typescript/frameworks/react/playbook.md) · [Next.js](javascript-typescript/frameworks/nextjs/playbook.md) · [Vue](javascript-typescript/frameworks/vue/playbook.md) · [Nuxt](javascript-typescript/frameworks/nuxt/playbook.md) · [Svelte](javascript-typescript/frameworks/svelte/playbook.md) · [SvelteKit](javascript-typescript/frameworks/sveltekit/playbook.md) · [Angular](javascript-typescript/frameworks/angular/playbook.md) |
+| [Python](python/guide.md) | [traps](python/libraries.md) | [Django](python/frameworks/django/playbook.md) · [FastAPI](python/frameworks/fastapi/playbook.md) · [Flask](python/frameworks/flask/playbook.md) |
+| [PHP](php/guide.md) | [traps](php/libraries.md) | [Laravel](php/frameworks/laravel/playbook.md) · [Symfony](php/frameworks/symfony/playbook.md) |
+| [Java](java/guide.md) | [traps](java/libraries.md) | [Spring](java/frameworks/spring/playbook.md) |
+| [C# / .NET](csharp/guide.md) | [traps](csharp/libraries.md) | [ASP.NET Core, EF Core](csharp/frameworks/aspnet-core/playbook.md) |
+| [Go](go/guide.md) | [traps](go/libraries.md) | [Gin](go/frameworks/gin/playbook.md) · [Echo](go/frameworks/echo/playbook.md) |
+| [Rust](rust/guide.md) | [traps](rust/libraries.md) | [Axum](rust/frameworks/axum/playbook.md) · [Actix Web](rust/frameworks/actix-web/playbook.md) |
+| [Ruby](ruby/guide.md) | [traps](ruby/libraries.md) | [Rails](ruby/frameworks/rails/playbook.md) |
 
-Keep runtime/value/ownership questions in `<language>/guide.md`. Keep framework registration, lifecycle, hooks, and integration questions in `<language>/frameworks/<framework>/guide.md`. Shared mechanisms belong in the numbered references one directory above. JavaScript and TypeScript share a module because emitted JavaScript and runtime boundaries must be investigated together; identify compiler-specific assumptions explicitly.
+## Special cases
 
-To extend coverage, start from the [module template](../../templates/stack-module.md), add a populated language/framework directory, and link it here and from its parent language guide. A framework needs concrete local recipes in `playbook.md`, supporting URLs in `docs.md`, and a row in the framework index. Use lowercase hyphenated directory names. Framework variants with materially different execution models can have separate guides within their framework directory, linked from its guide.
-
-Keep each module focused on concrete debugging mechanisms, discovery evidence, distinguishing experiments, repair patterns, verification, and limits. A playbook must add usable framework-specific techniques; a list of questions and documentation URLs is insufficient. Do not copy manuals or put unrelated stacks in one file. Version-dependent answers require exact-version official documentation, resolved source, or a matching experiment; record versions and evidence for retained conclusions. A new module does not require a new search domain or pattern; add catalog entries only for distinct reusable mechanisms with experiments and falsifiers.
-
-Run the repository package check after changes; it checks local Markdown links recursively, including these nested modules.
+- **Mixed stack:** combine only the modules on the failing path, such as Next.js with React.
+- **Unlisted framework, ORM, broker or runtime:** use [stack semantics](../14-stack-semantics.md) and [adaptive research](../13-research-adaptive.md). Do not borrow a neighboring framework's behavior.
+- **Version or contract in doubt:** use the module's `docs.md` through the [documentation workflow](../framework-documentation.md).
+- **Adding a module:** see the [module template](../maintenance/stack-module-template.md). This is maintenance work, not part of fixing a user's bug.

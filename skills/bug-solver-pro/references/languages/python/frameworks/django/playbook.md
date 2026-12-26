@@ -32,6 +32,22 @@ Version scope matters: examples describe the APIs/modes named in each recipe. Id
 
 **Repair and verify:** Catch around an inner atomic savepoint, outside that inner block, or let the owning transaction roll back. Verify valid writes remain possible after recovery and partial writes do not escape. [Official contract](https://docs.djangoproject.com/en/5.2/topics/db/transactions/).
 
+## 4. Saving one field restores an older value of another
+
+**Mechanism:** `save()` on a loaded instance writes every field. A copy loaded earlier writes its old values back over newer ones.
+
+**Probe and falsifier:** Load the same row twice, save a change to field A through one copy, then a change to field B through the other. If field A keeps its new value, reject this.
+
+**Repair and verify:** Write only the owned columns with `update_fields`, use an `F()` expression for counters, or lock the row when the decision depends on current values. Verify both changes survive in either order. [Official contract](https://docs.djangoproject.com/en/5.2/ref/models/instances/).
+
+## 5. Prefetched relation still queries once per object
+
+**Mechanism:** Calling `filter()` or another query-changing method on a prefetched relation ignores the prefetched result and sends a new query.
+
+**Probe and falsifier:** Count queries for 2 and 20 parents. If the count does not grow, reject this.
+
+**Repair and verify:** Prefetch the filtered relation with `Prefetch(queryset=..., to_attr=...)`, or filter in Python when the full set is small. Verify the returned rows and the flat query count. [Official contract](https://docs.djangoproject.com/en/5.2/ref/models/querysets/).
+
 ## Small implementation pattern
 
 Adapt identifiers and imports to the existing project. This illustrates the relevant boundary; it is not a standalone application or an incident reproduction.

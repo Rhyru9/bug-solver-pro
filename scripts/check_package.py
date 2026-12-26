@@ -64,6 +64,14 @@ def check_package(root=ROOT, tag=None):
     framework_guides = list((skill / "references/languages").glob("*/frameworks/*/guide.md"))
     for guide in framework_guides:
         framework_context(guide.parent.name, root=skill)
+    for language in sorted(path for path in (skill / "references/languages").iterdir() if path.is_dir()):
+        guide = (language / "guide.md").read_text(encoding="utf-8")
+        for heading in ("## Traps to rule out early", "## Commands that settle a question", "## Libraries"):
+            if guide.count(f"\n{heading}\n") != 1:
+                raise ValueError(f"Language guide {language.name} needs exactly one section: {heading}")
+        rows = re.findall(r"^\| .+ \| \[Docs\]\(https://[^)\s]+\) \|$", (language / "libraries.md").read_text(encoding="utf-8"), re.MULTILINE)
+        if not rows:
+            raise ValueError(f"No library trap with an official link: {language.name}")
     recipes = load_recipe_catalog(skill)
     documents = [root / "README.md", root / "COMPATIBILITY.md", root / "CHANGELOG.md"]
     documents += list(skill.rglob("*.md")) + list((root / ".github").rglob("*.md"))
@@ -80,6 +88,22 @@ def check_package(root=ROOT, tag=None):
             path = unquote(target.split("#", 1)[0])
             if not (document.parent / path).exists():
                 raise ValueError(f"Broken link in {document.relative_to(root)}: {target}")
+        # Backticked file names are routes for an agent too, so they must not go stale after a move.
+        if document.is_relative_to(skill):
+            for name in re.findall(r"`((?:references|templates|scripts|data)/[\w./-]+\.(?:md|py|sh|json)|[0-9]{2}-[\w-]+\.md)`", prose):
+                if not (skill / name).exists() and not (skill / "references" / name).exists():
+                    raise ValueError(f"Stale file name in {document.relative_to(root)}: {name}")
+    table = (skill / "references/11-symptom-to-cause.md").read_text(encoding="utf-8").partition("## Catalog entries by domain")[2]
+    listed = [(domain, identity) for domain, cells in re.findall(r"^\| ([a-z-]+) \| (`.*) \|$", table, re.MULTILINE)
+              for identity in re.findall(r"`([a-z0-9-]+)`", cells)]
+    if sorted(listed) != sorted((row["domain"], row["id"]) for row in patterns):
+        raise ValueError("Catalog table in references/11-symptom-to-cause.md differs from data/patterns.json")
+    for readme, phrases in ((root / "README.md", (f"{len(patterns)} diagnostic patterns", f"{len(recipes)} techniques", f"{len(framework_guides)} modules", f"{len(axes)} observation angles")),
+                            (skill / "README.md", (f"{len(patterns)} shared heuristic patterns", f"{len(recipes)} indexed framework techniques", f"{len(framework_guides)} modules", f"{len(axes)} observation angles"))):
+        content = readme.read_text(encoding="utf-8")
+        for phrase in phrases:
+            if phrase not in content:
+                raise ValueError(f"{readme.relative_to(root)} does not state the current count: {phrase}")
     for path in skill.rglob("*"):
         if path.is_symlink():
             raise ValueError(f"Canonical skill must not depend on symlinked resources: {path}")

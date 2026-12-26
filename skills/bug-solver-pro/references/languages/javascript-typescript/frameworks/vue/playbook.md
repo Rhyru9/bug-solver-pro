@@ -32,6 +32,22 @@ Version scope matters: examples describe the APIs/modes named in each recipe. Id
 
 **Repair and verify:** Register cancellation/ignore cleanup with the watcher. onWatcherCleanup requires Vue 3.5+ and synchronous registration before await; use the supported cleanup callback otherwise. Verify reversal and component unmount. [Official contract](https://vuejs.org/guide/essentials/watchers.html).
 
+## 4. Component stops updating after new data is assigned
+
+**Mechanism:** Vue tracks access through one proxy. Assigning a new `reactive()` object to the variable leaves existing readers on the old proxy.
+
+**Probe and falsifier:** Compare the object used by the reader with the current one. If they are the same proxy, reject this.
+
+**Repair and verify:** Keep one object and update its properties, or hold it in a `ref` and replace `.value`. Verify existing readers after two replacements. [Official contract](https://vuejs.org/guide/essentials/reactivity-fundamentals.html).
+
+## 5. Watcher misses a nested change
+
+**Mechanism:** A getter that returns an object triggers only when it returns a different object, not when a nested property changes.
+
+**Probe and falsifier:** Change a nested property, then replace the whole object. If both trigger the callback, reject this.
+
+**Repair and verify:** Watch the exact property, or use `deep` when the whole tree matters and its cost is acceptable. Verify nested change, replacement and an unrelated change. [Official contract](https://vuejs.org/guide/essentials/watchers.html).
+
 ## Small implementation pattern
 
 Adapt identifiers and imports to the existing project. This illustrates the relevant boundary; it is not a standalone application or an incident reproduction.

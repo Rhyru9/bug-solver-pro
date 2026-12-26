@@ -77,7 +77,8 @@ class RecipeRetrievalTests(unittest.TestCase):
                      "body signature whitespace", mode, "--json"],
                     capture_output=True, text=True, check=True)
                 plan = json.loads(result.stdout)
-                self.assertEqual(plan["status"], "no_match")
+                # A shared weak lead is acceptable; promoting it to a hypothesis is not.
+                self.assertNotEqual(plan["status"], "matched")
                 self.assertEqual(plan["hypotheses"], [])
                 self.assertEqual(plan["framework_matches"]["status"], "matched")
                 self.assertEqual(plan["framework_matches"]["results"][0]["id"], "express-boundary")

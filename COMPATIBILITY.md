@@ -77,6 +77,12 @@ Catalog data, script output and instructions are in English. Use sanitized Engli
 
 `find-usages.sh` treats symbols literally, skips the same credential-like names, and distinguishes tool failure from no matches. `co-change.sh` handles terminated commit records and valid empty results; paths requiring Git quoting or historical names across renames still need manual review. The current suite checks these helpers on local fixtures, not every OS or Git/search-tool variant.
 
+`detect_stack.py` has the same Python requirement. It reads dependency manifests in the given project, writes nothing, and reports declarations rather than the running stack.
+
+## Updating from 1.1.x
+
+`references/frameworks/index.md` was merged into `references/languages/index.md`. The coverage audits, learned cases and stack-module template moved to `references/maintenance/`. Update any external links to the old paths. Script flags and JSON fields are unchanged; `file-history.sh` and `co-change.sh` now exit with status 2 for a path without commits.
+
 ## Updating from 1.0.x
 
 Version 1.1.0 preserves the skill name, standard installation layout, existing search flags, shared catalog/angle schema version 1, and shared JSON result fields. The CLI additionally returns `framework_matches`; `--framework` scopes those recipe leads and loads local module context. Lexical rankings can change as the catalog grows. JSON consumers should accept additional fields and distinguish shared status from recipe status.

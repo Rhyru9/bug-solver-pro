@@ -1,6 +1,6 @@
 # SvelteKit: Enhanced form succeeds but the page does not update
 
-Read with the [playbook](playbook.md). This closes a specific boundary gap identified in the [coverage audit](../../../../coverage/gap-audit.md); it is an authored technique, not an observed incident.
+Read with the [playbook](playbook.md). Authored technique, not an observed incident.
 
 **Mechanism and prerequisites:** Returning a custom use:enhance result callback replaces default post-submission behavior. Ignoring its update helper can omit the expected reset/invalidation/form-state handling.
 

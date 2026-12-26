@@ -34,6 +34,36 @@
       "evidence_kind": "heuristic"
     },
     {
+      "id": "spring-recipe-04",
+      "domain": "lifecycle",
+      "keywords": "lazyinitializationexception no session open-in-view lazy association scheduled async job",
+      "references": [
+        "references/languages/java/frameworks/spring/playbook.md"
+      ],
+      "heading": "## 4. Lazy association works in a web request but fails in a job",
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "spring-recipe-05",
+      "domain": "testing",
+      "keywords": "test false positive flush rollback transactional constraint jpa",
+      "references": [
+        "references/languages/java/frameworks/spring/playbook.md"
+      ],
+      "heading": "## 5. Transactional test passes although the write is invalid",
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "spring-recipe-06",
+      "domain": "state",
+      "keywords": "singleton bean field request state leak user data shared mutable thread",
+      "references": [
+        "references/languages/java/frameworks/spring/playbook.md"
+      ],
+      "heading": "## 6. One user's data appears in another user's response",
+      "evidence_kind": "heuristic"
+    },
+    {
       "id": "spring-boundary",
       "domain": "performance",
       "keywords": "requires new connection pool deadlock exhaustion nested transaction outer holds",

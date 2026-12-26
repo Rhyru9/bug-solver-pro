@@ -34,6 +34,26 @@
       "evidence_kind": "heuristic"
     },
     {
+      "id": "fastapi-recipe-04",
+      "domain": "contracts",
+      "keywords": "patch exclude_unset model_dump null default optional field erased partial update",
+      "references": [
+        "references/languages/python/frameworks/fastapi/playbook.md"
+      ],
+      "heading": "## 4. Partial update erases fields the client did not send",
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "fastapi-recipe-05",
+      "domain": "state",
+      "keywords": "workers process memory global cache counter inconsistent uvicorn gunicorn",
+      "references": [
+        "references/languages/python/frameworks/fastapi/playbook.md"
+      ],
+      "heading": "## 5. In-memory cache or counter differs between requests",
+      "evidence_kind": "heuristic"
+    },
+    {
       "id": "fastapi-boundary",
       "domain": "contracts",
       "keywords": "response model filtered extra fields jsonresponse direct response bypass dto serialization",

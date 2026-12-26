@@ -34,6 +34,26 @@
       "evidence_kind": "heuristic"
     },
     {
+      "id": "hono-recipe-04",
+      "domain": "security",
+      "keywords": "middleware order registration auth bypass use route before",
+      "references": [
+        "references/languages/javascript-typescript/frameworks/hono/playbook.md"
+      ],
+      "heading": "## 4. Middleware does not protect a route registered earlier",
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "hono-recipe-05",
+      "domain": "integration",
+      "keywords": "env c.env process.env cloudflare workers bun deno node runtime undefined",
+      "references": [
+        "references/languages/javascript-typescript/frameworks/hono/playbook.md"
+      ],
+      "heading": "## 5. Environment value is undefined on another runtime",
+      "evidence_kind": "heuristic"
+    },
+    {
       "id": "hono-boundary",
       "domain": "integration",
       "keywords": "raw request bodyused body consumed cached helper clone raw request validator",

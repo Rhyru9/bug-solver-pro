@@ -34,6 +34,26 @@
       "evidence_kind": "heuristic"
     },
     {
+      "id": "nextjs-recipe-04",
+      "domain": "lifecycle",
+      "keywords": "next_public environment variable build time inline docker image staging production",
+      "references": [
+        "references/languages/javascript-typescript/frameworks/nextjs/playbook.md"
+      ],
+      "heading": "## 4. Public setting has the value of another environment",
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "nextjs-recipe-05",
+      "domain": "lifecycle",
+      "keywords": "prerender static page random date database connection build stale",
+      "references": [
+        "references/languages/javascript-typescript/frameworks/nextjs/playbook.md"
+      ],
+      "heading": "## 5. Page always shows the value from the last build",
+      "evidence_kind": "heuristic"
+    },
+    {
       "id": "nextjs-boundary",
       "domain": "security",
       "keywords": "server action authorization hidden button actor resource policy direct invocation",

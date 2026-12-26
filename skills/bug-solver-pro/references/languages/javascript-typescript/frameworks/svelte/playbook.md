@@ -32,6 +32,22 @@ Version scope matters: examples describe the APIs/modes named in each recipe. Id
 
 **Repair and verify:** Use derived state for pure calculations and the app's server/load data path for SSR requirements. Reserve effects for external synchronization and return cleanup for subscriptions. Verify SSR and remount. [Official contract](https://svelte.dev/docs/svelte/$effect).
 
+## 4. Changing a Map or Set does not update the view
+
+**Mechanism:** `$state` does not make built-in `Map` and `Set` objects reactive, so calling `set` or `add` notifies nobody.
+
+**Probe and falsifier:** Change the collection, then reassign it. If the first step already updates the view, reject this.
+
+**Repair and verify:** Use the classes from `svelte/reactivity`, or replace the collection. Verify add, update, delete and size. [Official contract](https://svelte.dev/docs/svelte/$state).
+
+## 5. Effect fails with a maximum update depth error
+
+**Mechanism:** An effect that reads and writes the same state schedules itself again.
+
+**Probe and falsifier:** List the state read and written by the effect, then remove the write. If the loop continues, look at another effect.
+
+**Repair and verify:** Use `$derived` for computed values. If the write is necessary, read with `untrack` and give it a stopping condition. Verify the run count for one change. [Official contract](https://svelte.dev/docs/svelte/$effect).
+
 ## Small implementation pattern
 
 Adapt identifiers and imports to the existing project. This illustrates the relevant boundary; it is not a standalone application or an incident reproduction.

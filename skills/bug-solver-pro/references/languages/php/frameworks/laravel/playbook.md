@@ -32,6 +32,22 @@ Version scope matters: examples describe the APIs/modes named in each recipe. Id
 
 **Repair and verify:** Move required bulk invariants into the owning operation or deliberately use per-model persistence with a cost budget. Verify effects exactly once; do not disable observers globally. [Official contract](https://laravel.com/framework/docs/12.x/eloquent).
 
+## 4. Setting is null only in production
+
+**Mechanism:** After `config:cache`, the framework no longer loads `.env`, so `env()` outside configuration files returns only real system variables.
+
+**Probe and falsifier:** In an isolated copy, compare `env()` and `config()` before and after caching, printing only whether a value exists. If both stay set, reject this.
+
+**Repair and verify:** Read the variable in a configuration file and use `config()` everywhere else; rebuild the cache on deployment. Verify with the cache active. [Official contract](https://github.com/laravel/docs/blob/12.x/configuration.md).
+
+## 5. Queue workers still run the old code after deployment
+
+**Mechanism:** A queue worker is a long-lived process that keeps the booted application in memory and does not notice changed files.
+
+**Probe and falsifier:** Log the release identifier and process start time inside the job. If the worker started after the deployment, reject this.
+
+**Repair and verify:** Restart workers as part of deployment and keep old payloads readable by new code. Verify that a job queued before the release finishes on the new one. [Official contract](https://github.com/laravel/docs/blob/12.x/queues.md).
+
 ## Small implementation pattern
 
 Adapt identifiers and imports to the existing project. This illustrates the relevant boundary; it is not a standalone application or an incident reproduction.

@@ -34,6 +34,36 @@
       "evidence_kind": "heuristic"
     },
     {
+      "id": "aspnet-core-recipe-04",
+      "domain": "lifecycle",
+      "keywords": "captive dependency singleton scoped dbcontext addsingleton addscoped lifetime",
+      "references": [
+        "references/languages/csharp/frameworks/aspnet-core/playbook.md"
+      ],
+      "heading": "## 4. Singleton keeps one scoped service forever",
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "aspnet-core-recipe-05",
+      "domain": "security",
+      "keywords": "middleware order useauthentication useauthorization anonymous user httpcontext",
+      "references": [
+        "references/languages/csharp/frameworks/aspnet-core/playbook.md"
+      ],
+      "heading": "## 5. User is anonymous in one middleware but authenticated later",
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "aspnet-core-recipe-06",
+      "domain": "concurrency",
+      "keywords": "concurrency token rowversion lost update dbupdateconcurrencyexception ef core stale edit",
+      "references": [
+        "references/languages/csharp/frameworks/aspnet-core/playbook.md"
+      ],
+      "heading": "## 6. Two edits both succeed and one is lost",
+      "evidence_kind": "heuristic"
+    },
+    {
       "id": "aspnet-core-boundary",
       "domain": "state",
       "keywords": "filtered include navigation fixup tracked entities query graph wrong rows ef core",

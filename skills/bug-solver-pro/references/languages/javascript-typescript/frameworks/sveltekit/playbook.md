@@ -31,3 +31,19 @@ Version scope matters: examples describe the APIs/modes named in each recipe. Id
 **Probe and falsifier:** Change only the relevant route/query input and record whether load executes and which input it reads. A rerun with correct data rejects tracking as the cause.
 
 **Repair and verify:** Read dependencies inside load; use depends/invalidate for custom invalidation where appropriate. Verify relevant changes rerun and unrelated changes do not unnecessarily refetch. [Official contract](https://svelte.dev/docs/kit/load).
+
+## 4. Deployed app keeps the environment value from the build
+
+**Mechanism:** Static environment values are inlined at build time; dynamic values are read by the running server. In SvelteKit 2 these are the `$env/static/*` and `$env/dynamic/*` modules; SvelteKit 3 deprecates them for variables declared in `src/env`, dynamic unless `static: true`.
+
+**Probe and falsifier:** Check the installed major version and which form is imported. If the value is dynamic, reject this.
+
+**Repair and verify:** Use the dynamic form for values that differ per deployment. Keep private values out of public modules. Verify one build with two values. [Official contract](https://svelte.dev/docs/kit/environment-variables).
+
+## 5. Redirect in try/catch is reported as an error
+
+**Mechanism:** `redirect()` works by throwing, so a surrounding `catch` receives it.
+
+**Probe and falsifier:** Log `isRedirect(error)` in the `catch`. If it is false, reject this.
+
+**Repair and verify:** Move the redirect outside the `try`, or rethrow it. Verify success, a real failure and the final URL. [Official contract](https://svelte.dev/docs/kit/load).

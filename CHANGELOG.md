@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.2.0
+
+- Rewrite `SKILL.md` as six steps with a gate and one next reference each, a depth table, and routes for stalled investigations. It is about 40% shorter.
+- Separate debugging guidance from maintenance: `references/coverage/`, `learned-cases.md`, `templates/stack-module.md` and the data schemas are now in `references/maintenance/`. One stack index, `references/languages/index.md`, replaces the two overlapping ones; `references/frameworks/index.md` is removed.
+- Add 25 shared patterns, including wrong conditions, scheduled jobs, poison messages, clock skew, proxies, CORS, session cookies, query plans, schema locks, configuration precedence and dependency upgrades. The symptom table lists them for use without Python.
+- Match common English inflections in search, so `retries` finds `retry`. Text output shows strong candidates in full and weaker ones by name. JSON fields are unchanged.
+- Add `scripts/detect_stack.py` to list declared frameworks and the files to read.
+- Add concrete traps with quick checks, and commands that settle common questions, to all eight language guides.
+- Add `libraries.md` for each language: ORM, queue and HTTP client traps with official links.
+- Add 47 framework recipes, two or three per framework, for a total of 135 indexed techniques. The coverage audit states which were executed.
+- Replace two Nuxt documentation links that returned 404.
+- Fix shell helpers: a path without history now fails instead of printing `(none)`; `co-change.sh` no longer counts the target as its own peer from a subfolder; `file-history.sh` no longer aborts on long histories; `find-usages.sh` groups by file path; `scan-risky-patterns.sh` says when a section is truncated.
+- Include `CODE_OF_CONDUCT.md` and `SECURITY.md` in the plugin ZIP, where the README links to them.
+- Extend package checks to file names in backticks, the catalog ID table, README counts and the required sections of each language guide.
+
 ## 1.1.0
 
 - Add eight language groups and 22 framework/library modules with 66 debugging recipes, 22 deeper boundary cases, and direct official documentation maps.

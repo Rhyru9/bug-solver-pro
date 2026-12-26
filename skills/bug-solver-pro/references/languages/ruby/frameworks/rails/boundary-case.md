@@ -1,6 +1,6 @@
 # Rails: A stale edit silently replaces a newer one
 
-Read with the [playbook](playbook.md). This closes a specific boundary gap identified in the [coverage audit](../../../../coverage/gap-audit.md); it is an authored technique, not an observed incident.
+Read with the [playbook](playbook.md). Authored technique, not an observed incident.
 
 **Mechanism and prerequisites:** A read-modify-save flow can lose a concurrent update unless the operation uses a suitable conditional/atomic update or optimistic locking. Optimistic locking depends on the configured locking column and the actual write API.
 

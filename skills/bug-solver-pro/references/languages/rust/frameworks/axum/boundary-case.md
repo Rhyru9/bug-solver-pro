@@ -1,6 +1,6 @@
 # Axum: Adding authentication changes unknown URLs from 404 to 401
 
-Read with the [playbook](playbook.md). This closes a specific boundary gap identified in the [coverage audit](../../../../coverage/gap-audit.md); it is an authored technique, not an observed incident.
+Read with the [playbook](playbook.md). Authored technique, not an observed incident.
 
 **Mechanism and prerequisites:** Router layer and route_layer have different routing/fallback scope. An authentication layer covering fallback can reject before the intended not-found behavior.
 

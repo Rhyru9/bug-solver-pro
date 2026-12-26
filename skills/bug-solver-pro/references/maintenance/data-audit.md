@@ -16,7 +16,7 @@ This follow-up inspects the data layer and its consumers, rather than counting d
 
 ## Before/after retrieval evidence
 
-Before changes, shared search returned `no_match` for `body signature whitespace` and `filtered include navigation fixup`, and weak unrelated leads for the other two queries below. Current CLI reports shared-catalog status separately from local recipe matches.
+This section records the 1.1.0 change. Before it, shared search returned `no_match` for `body signature whitespace` and `filtered include navigation fixup`, and weak unrelated leads for the other two queries below. Current CLI reports shared-catalog status separately from local recipe matches.
 
 | Query | Current leading local technique | Source of truth |
 |---|---|---|
@@ -25,7 +25,7 @@ Before changes, shared search returned `no_match` for `body signature whitespace
 | `filtered include navigation fixup` | `aspnet-core-boundary` | [EF Core graph case](../languages/csharp/frameworks/aspnet-core/boundary-case.md) |
 | `runtime dto metadata validation` | `nest-boundary` | [Nest runtime DTO case](../languages/javascript-typescript/frameworks/nest/boundary-case.md) |
 
-These are curated regression queries, not held-out benchmarks. For `body signature whitespace`, shared status can remain `no_match` while recipe status is `matched`; `--plan` and `--explore` still invent no shared hypothesis. A recipe match is a lexical lead requiring actual applicability checks.
+These are curated regression queries, not held-out benchmarks. For `body signature whitespace`, shared status stays below `matched` while recipe status is `matched`; `--plan` and `--explore` still invent no shared hypothesis. A recipe match is a lexical lead requiring actual applicability checks.
 
 ## Data ownership and drift controls
 
@@ -41,4 +41,4 @@ NOT IN against a set containing 2 and null selects no candidate IDs; removing nu
 
 ## Remaining limits
 
-Retrieval is lexical: no embeddings, full translation, natural-language negation understanding or automatic stack detection. Scores and query coverage are not causal confidence. Candidate domains are curated and may need revision when actual tasks expose a routing mistake. New generic mechanisms and most framework techniques are not runtime-validated here; the SQL and previously recorded FastAPI probes are narrow synthetic checks. Remote contract/version drift and independent agent effectiveness remain separately tracked.
+Retrieval is lexical: no embeddings, synonyms, full translation or natural-language negation understanding. Scores and query coverage are not causal confidence. Candidate domains are curated and may need revision when actual tasks expose a routing mistake. New generic mechanisms and most framework techniques are not runtime-validated here; the SQL and previously recorded FastAPI probes are narrow synthetic checks. Remote contract/version drift and independent agent effectiveness remain separately tracked.

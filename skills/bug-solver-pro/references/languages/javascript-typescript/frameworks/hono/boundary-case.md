@@ -1,6 +1,6 @@
 # Hono: Validator works but a later raw Request read fails
 
-Read with the [playbook](playbook.md). This closes a specific boundary gap identified in the [coverage audit](../../../../coverage/gap-audit.md); it is an authored technique, not an observed incident.
+Read with the [playbook](playbook.md). Authored technique, not an observed incident.
 
 **Mechanism and prerequisites:** HonoRequest body helpers and the underlying raw Request have different body-cache/access paths. Mixing cached helper reads with direct consumption can leave the raw stream already used.
 

@@ -15,7 +15,16 @@ FIELDS = {
     "id", "domain", "title", "signals", "keywords", "mechanism", "experiment",
     "falsifies", "verification", "limits", "references", "evidence_kind",
 }
-STOPWORDS = frozenset("a an the is are was were to of in on at for and or with from it this that bug error problem issue please fix investigate".split())
+STOPWORDS = frozenset("""
+a an the is are was were be been being to of in on at for and or but with from by as into it its this that these those
+i we you my our your their they there which who what why how when while then than not no only also just very still
+has have had do does did can could will would should after before during
+bug bugs error errors problem problems issue issues please fix investigate
+""".split())
+# Irregular forms that suffix rules cannot reach.
+IRREGULAR = {"sent": "send", "ran": "run", "broke": "break", "broken": "break", "wrote": "write",
+             "written": "write", "kept": "keep", "hung": "hang", "froze": "freeze", "frozen": "freeze",
+             "slower": "slow", "alias": "alias"}
 
 
 def load_json(path):
@@ -32,9 +41,35 @@ def load_json(path):
         return json.load(stream, object_pairs_hook=unique_object)
 
 
-def tokens(text):
+def words(text):
     return [term for term in re.findall(r"[^\W_]+", text.lower(), re.UNICODE)
             if term not in STOPWORDS]
+
+
+def stem(term):
+    """Fold common English inflections so 'deadlocks' reaches 'deadlock'; not a synonym model."""
+    if term in IRREGULAR:
+        term = IRREGULAR[term]
+        return term[:-1] if term.endswith("e") else term
+    if len(term) <= 3 or not (term.isascii() and term.isalpha()):
+        return term
+    if term.endswith(("ies", "ied")) and len(term) > 4:
+        return term[:-3] + "y"
+    if term.endswith("s") and not term.endswith(("ss", "us", "is")):
+        term = term[:-1]
+    for suffix in ("ing", "ed"):
+        base = term[:-len(suffix)]
+        if (term.endswith(suffix) and not term.endswith("eed") and len(base) >= 3
+                and re.search(r"[aeiouy]", base)):
+            term = base
+            if term[-1] == term[-2] and term[-1] not in "lsz":
+                term = term[:-1]
+            break
+    return term[:-1] if len(term) > 3 and term.endswith("e") else term
+
+
+def tokens(text):
+    return [stem(term) for term in words(text)]
 
 
 def validate_references(refs, identity, root):
@@ -120,7 +155,11 @@ def load_angles(path=ANGLES_PATH):
 
 def search(query, domain=None, limit=3, patterns=None, framework=None):
     """BM25 lexical ranking over symptoms, not generic experiment boilerplate."""
-    query_terms = sorted(set(tokens(query)))
+    # Report the user's own words, but compare normalized forms.
+    spoken = {}
+    for word in words(query):
+        spoken.setdefault(stem(word), word)
+    query_terms = sorted(spoken)
     if not query_terms:
         raise ValueError("Use observable symptom or mechanism terms, not only generic bug words")
     if domain is not None and domain not in DOMAINS:
@@ -150,7 +189,7 @@ def search(query, domain=None, limit=3, patterns=None, framework=None):
             score += rarity * frequency * 2.5 / (frequency + 1.5 * (0.25 + 0.75 * length / average))
         coverage = len(matched) / len(query_terms)
         match_quality = "weak_match" if len(query_terms) < 2 or coverage <= 0.5 else "matched"
-        results.append({**row, "score": round(score, 4), "matched_terms": matched,
+        results.append({**row, "score": round(score, 4), "matched_terms": [spoken[term] for term in matched],
                         "query_coverage": round(coverage, 4), "match_quality": match_quality})
     results.sort(key=lambda row: (-row["score"], row["id"]))
     status = "no_match"
@@ -161,7 +200,7 @@ def search(query, domain=None, limit=3, patterns=None, framework=None):
         "status": status,
         "query": query, "domain": domain or "all", "catalog": "data/patterns.json",
         "ranking": "Lexical relevance only; score and coverage are not causal confidence.",
-        "unmatched_terms": [term for term in query_terms if term not in frequencies],
+        "unmatched_terms": [spoken[term] for term in query_terms if term not in frequencies],
         "results": results[:limit],
     }
 

@@ -1,6 +1,6 @@
 # FastAPI: A supposedly filtered response exposes extra fields on one route
 
-Read with the [playbook](playbook.md). This closes a specific boundary gap identified in the [coverage audit](../../../../coverage/gap-audit.md); it is an authored technique, not an observed incident.
+Read with the [playbook](playbook.md). Authored technique, not an observed incident.
 
 **Mechanism and prerequisites:** response_model handles filtering/validation on the normal return path; returning a Response subclass directly bypasses that conversion. A DTO annotation is not a universal output firewall.
 

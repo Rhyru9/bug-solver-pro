@@ -1,6 +1,6 @@
 # Laravel: Adding an orWhere widens a tenant-scoped query
 
-Read with the [playbook](playbook.md). This closes a specific boundary gap identified in the [coverage audit](../../../../coverage/gap-audit.md); it is an authored technique, not an observed incident.
+Read with the [playbook](playbook.md). Authored technique, not an observed incident.
 
 **Mechanism and prerequisites:** SQL boolean precedence and ungrouped OR clauses can change (tenant AND A) OR B into a wider predicate than tenant AND (A OR B), including interactions with scopes.
 

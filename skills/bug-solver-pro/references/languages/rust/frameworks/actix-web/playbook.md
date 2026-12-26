@@ -32,6 +32,22 @@ Version scope matters: examples describe the APIs/modes named in each recipe. Id
 
 **Repair and verify:** Parse once and derive other values from the parsed body, or use an explicit supported fallback extractor. Verify malformed JSON and size/content-type limits. [Official contract](https://actix.rs/docs/extractors/).
 
+## 4. One slow handler freezes part of the traffic
+
+**Mechanism:** Each worker handles its requests on one thread, so a blocking call stops all requests assigned to that worker.
+
+**Probe and falsifier:** Run one worker and call a trivial endpoint during the slow request. If it answers at once, reject this.
+
+**Repair and verify:** Use async I/O, or `web::block` for blocking work. Verify with the deployed worker count and bounded concurrency. [Official contract](https://actix.rs/docs/server/).
+
+## 5. Middleware sees data that should already be set, but is missing
+
+**Mechanism:** Middleware runs in the opposite order of registration: the last `wrap` handles the request first.
+
+**Probe and falsifier:** Log on entry in each middleware. If the entry order already matches the dependency, reject this.
+
+**Repair and verify:** Register the dependent middleware before the one it needs. Verify request order, response order and early rejection. [Official contract](https://docs.rs/actix-web/latest/actix_web/middleware/index.html).
+
 ## Small implementation pattern
 
 Adapt identifiers and imports to the existing project. This illustrates the relevant boundary; it is not a standalone application or an incident reproduction.

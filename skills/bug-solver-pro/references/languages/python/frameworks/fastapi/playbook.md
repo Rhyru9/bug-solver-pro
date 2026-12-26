@@ -31,3 +31,19 @@ Version scope matters: examples describe the APIs/modes named in each recipe. Id
 **Probe and falsifier:** Trace session open/close, stream consumption, and background execution under the installed version and dependency scope. If lifetime covers use, investigate sharing/concurrency.
 
 **Repair and verify:** Give background work its own resource lifetime and pass identifiers rather than request sessions. Ensure streaming resources survive consumption. Verify client disconnect and cleanup without changing scopes blindly. [Official contract](https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-with-yield/).
+
+## 4. Partial update erases fields the client did not send
+
+**Mechanism:** `model_dump()` includes defaults for omitted fields, so an update from it writes `None` over stored values.
+
+**Probe and falsifier:** Send one field and print both `model_dump()` and `model_dump(exclude_unset=True)`. If omitted fields are absent from the write, reject this.
+
+**Repair and verify:** Update from the fields that were set, and decide separately what an explicit `null` means. Verify omitted, explicit null and changed values. [Official contract](https://fastapi.tiangolo.com/tutorial/body-updates/).
+
+## 5. In-memory cache or counter differs between requests
+
+**Mechanism:** Each worker process has its own memory, so a module global or `app.state` value is not shared between workers.
+
+**Probe and falsifier:** Return the process ID with the value and repeat the request; then run one worker. If values differ within one process, look elsewhere.
+
+**Repair and verify:** Move shared state to a store with the required atomicity, or accept per-process data explicitly. Verify with the deployed worker count. [Official contract](https://fastapi.tiangolo.com/deployment/concepts/).

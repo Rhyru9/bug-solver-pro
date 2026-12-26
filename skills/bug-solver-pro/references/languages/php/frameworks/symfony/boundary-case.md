@@ -1,6 +1,6 @@
 # Symfony: Repository read appears to prove a write that never reached the database
 
-Read with the [playbook](playbook.md). This closes a specific boundary gap identified in the [coverage audit](../../../../coverage/gap-audit.md); it is an authored technique, not an observed incident.
+Read with the [playbook](playbook.md). Authored technique, not an observed incident.
 
 **Mechanism and prerequisites:** With Doctrine ORM, the identity map can return the same managed object after an in-memory mutation. persist schedules management; flush synchronizes pending changes, and an enclosing transaction may still roll back.
 

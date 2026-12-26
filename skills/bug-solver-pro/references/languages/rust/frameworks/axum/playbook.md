@@ -31,3 +31,19 @@ Version scope matters: examples describe the APIs/modes named in each recipe. Id
 **Probe and falsifier:** Send malformed JSON and set a handler-entry sentinel. If entry occurs, the failure originates later.
 
 **Repair and verify:** Accept Result<Json<T>, JsonRejection> or implement a deliberate custom extractor when the API needs custom formatting. Preserve rejection status/details safely. Verify malformed syntax, type errors, and valid JSON. [Official contract](https://docs.rs/axum/latest/axum/extract/index.html).
+
+## 4. Handler returns 500 before its body runs
+
+**Mechanism:** The `Extension` extractor rejects the request with 500 when no layer provides that exact type. The compiler does not check this.
+
+**Probe and falsifier:** Log at the first handler line and read the rejection body. If the handler starts, reject this.
+
+**Repair and verify:** Add the layer to the router that owns the route, or use `State`, whose type is checked at compile time. Verify every nested router. [Official contract](https://docs.rs/axum/latest/axum/struct.Extension.html).
+
+## 5. One slow handler delays unrelated requests
+
+**Mechanism:** Blocking or CPU-heavy work in an async handler holds an executor thread, so other tasks on it cannot progress.
+
+**Probe and falsifier:** Measure a short timer or trivial endpoint while the slow handler runs. If its latency stays flat with all workers busy, reject this.
+
+**Repair and verify:** Use an async API, or move the work to `spawn_blocking` or a bounded pool. Verify latency under load; started blocking work is not stopped by cancellation. [Official contract](https://docs.rs/tokio/latest/tokio/task/fn.spawn_blocking.html).

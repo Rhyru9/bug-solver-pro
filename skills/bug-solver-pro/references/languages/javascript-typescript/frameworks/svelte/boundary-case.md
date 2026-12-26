@@ -1,6 +1,6 @@
 # Svelte: An effect ignores a value read after await
 
-Read with the [playbook](playbook.md). This closes a specific boundary gap identified in the [coverage audit](../../../../coverage/gap-audit.md); it is an authored technique, not an observed incident.
+Read with the [playbook](playbook.md). Authored technique, not an observed incident.
 
 **Mechanism and prerequisites:** In Svelte 5, effect dependency tracking follows synchronous reactive reads. A read performed later in an async callback is not automatically a dependency of the original effect.
 

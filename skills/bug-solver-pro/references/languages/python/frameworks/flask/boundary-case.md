@@ -1,6 +1,6 @@
 # Flask: Two successful requests lose one session update
 
-Read with the [playbook](playbook.md). This closes a specific boundary gap identified in the [coverage audit](../../../../coverage/gap-audit.md); it is an authored technique, not an observed incident.
+Read with the [playbook](playbook.md). Authored technique, not an observed incident.
 
 **Mechanism and prerequisites:** Concurrent requests can read the same session state and save competing versions without a guaranteed save order. A session dictionary mutation is not an atomic multi-request operation.
 

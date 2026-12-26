@@ -1,6 +1,6 @@
 # Read official framework documentation
 
-Start with the selected framework's local playbook and actual code. Use this workflow to resolve an unknown API contract, version change, configuration difference, or contradicted assumption. A concrete recipe and available local evidence can support an investigation without reading an entire manual; follow the host's browsing requirements for claims needing external verification. Find supporting sources in the [framework index](frameworks/index.md) or the selected module's `docs.md`.
+Start with the selected framework's local playbook and actual code. Use this workflow to resolve an unknown API contract, version change, configuration difference, or contradicted assumption. A concrete recipe and available local evidence can support an investigation without reading an entire manual; follow the host's browsing requirements for claims needing external verification. Find supporting sources in the [stack index](languages/index.md) or the selected module's `docs.md`.
 
 ## Access and version selection
 

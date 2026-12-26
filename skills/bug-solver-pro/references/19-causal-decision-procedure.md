@@ -57,4 +57,4 @@ Report an externally checkable reasoning summary: observed facts → candidate m
 
 Replay the original trigger and a nearby negative control. Exercise the relevant error/cancel/retry boundary. Where safe, confirm that removing only the fix restores the same failure in an isolated copy; do not erase user work. If the symptom disappears but the alleged invariant still fails, the patch may only mask it.
 
-Use [composed failures](20-composed-failures.md) for interacting causes, and [coverage audit](coverage/gap-audit.md) for maintained skill gaps. Stop expanding once the requested mechanism and impact are adequately supported; unresolved unrelated categories are not mandatory work.
+Use [composed failures](20-composed-failures.md) for interacting causes. Stop expanding once the requested mechanism and impact are adequately supported; unresolved unrelated categories are not mandatory work.

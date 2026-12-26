@@ -32,6 +32,22 @@ Version scope matters: examples describe the APIs/modes named in each recipe. Id
 
 **Repair and verify:** Return immediately after the abort in the denying branch. Verify the sensitive side effect is absent and an authorized request still reaches it. [Official contract](https://pkg.go.dev/github.com/gin-gonic/gin#Context.Abort).
 
+## 4. Valid false or zero is rejected as missing
+
+**Mechanism:** The `required` rule rejects a type's zero value, so `false`, `0` and an empty string look missing.
+
+**Probe and falsifier:** Bind an explicit `false` to a `bool` field and to a `*bool` field. If both are accepted, reject this.
+
+**Repair and verify:** Use a pointer when absence and zero differ, then validate the range separately. Verify absent, null, zero and normal values. [Official contract](https://pkg.go.dev/github.com/go-playground/validator/v10).
+
+## 5. Middleware does not run for some routes
+
+**Mechanism:** `Use` affects only routes registered after it on that router or group.
+
+**Probe and falsifier:** Count middleware calls for a route registered before and one registered after `Use`. If both count, reject this.
+
+**Repair and verify:** Register middleware before the routes it must protect. Verify every protected route, including those added in other files. [Official contract](https://pkg.go.dev/github.com/gin-gonic/gin).
+
 ## Small implementation pattern
 
 Adapt identifiers and imports to the existing project. This illustrates the relevant boundary; it is not a standalone application or an incident reproduction.
