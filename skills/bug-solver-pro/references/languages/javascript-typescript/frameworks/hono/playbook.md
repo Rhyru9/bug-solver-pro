@@ -32,6 +32,22 @@ Version scope matters: examples describe the APIs/modes named in each recipe. Id
 
 **Repair and verify:** Attach the supplying middleware to every intended route with correct order/scope and use request-local c.set/c.get. Verify missing-auth rejection and concurrent requests; a type assertion cannot repair runtime wiring. [Official contract](https://hono.dev/docs/api/context).
 
+## 4. Middleware does not protect a route registered earlier
+
+**Mechanism:** Handlers and middleware run in registration order. A route registered before `use` can answer without reaching it.
+
+**Probe and falsifier:** Count middleware calls for a route registered before and one registered after. If both count, reject this.
+
+**Repair and verify:** Register the middleware first, including for mounted sub-applications. Verify each protected route without credentials. [Official contract](https://hono.dev/docs/guides/middleware).
+
+## 5. Environment value is undefined on another runtime
+
+**Mechanism:** Runtimes expose variables differently: Workers provide bindings on `c.env`, while Node.js uses `process.env`.
+
+**Probe and falsifier:** Log the runtime key and whether each source has the name, never the value. If the expected source has it, reject this.
+
+**Repair and verify:** Read through `env(c)` from `hono/adapter`, or pass configuration in at the entry point. Verify on every deployed runtime. [Official contract](https://hono.dev/docs/helpers/adapter).
+
 ## Small implementation pattern
 
 Adapt identifiers and imports to the existing project. This illustrates the relevant boundary; it is not a standalone application or an incident reproduction.

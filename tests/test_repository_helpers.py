@@ -48,6 +48,18 @@ class UsageTests(unittest.TestCase):
             self.assertNotIn(".env", result.stdout)
             self.assertNotIn("credentials.json", result.stdout)
 
+    def test_grouping_uses_file_paths_inside_the_searched_directory(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "tests-checkout"
+            (root / "tests").mkdir(parents=True)
+            (root / "app.py").write_text("marker_symbol = 'latest'\n")
+            (root / "tests/check.py").write_text("marker_symbol\n")
+            result = self.run_helper("marker_symbol", root)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            section = result.stdout.split("=== Tests mentioning the symbol ===")[1].split("===")[0]
+            self.assertIn("tests/check.py", section)
+            self.assertNotIn("app.py", section)
+
 
 @unittest.skipUnless(Path("/bin/bash").exists() and shutil.which("git"), "Optional Bash/Git helpers")
 class CoChangeTests(unittest.TestCase):
@@ -88,6 +100,45 @@ class CoChangeTests(unittest.TestCase):
             result = self.run_helper(directory, "target.txt", "invalid")
             self.assertNotEqual(result.returncode, 0)
             self.assertNotIn("(none)", result.stdout)
+
+    def test_target_is_not_its_own_peer_when_run_from_a_subdirectory(self):
+        with tempfile.TemporaryDirectory() as directory:
+            self.git(directory, "init", "--quiet")
+            nested = Path(directory) / "nested"
+            nested.mkdir()
+            (nested / "target.txt").write_text("fixture\n")
+            (nested / "peer.txt").write_text("fixture\n")
+            self.git(directory, "add", ".")
+            self.git(directory, "commit", "--quiet", "-m", "fixture")
+            for name in ("target.txt", "./target.txt"):
+                with self.subTest(name=name):
+                    result = self.run_helper(nested, name)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertIn("nested/peer.txt", result.stdout)
+                    self.assertNotIn("nested/target.txt", result.stdout)
+
+    def test_path_without_history_is_failure_not_an_empty_result(self):
+        with tempfile.TemporaryDirectory() as directory:
+            self.fixture(directory)
+            for script in ("co-change.sh", "file-history.sh"):
+                with self.subTest(script=script):
+                    result = subprocess.run(["/bin/bash", str(SCRIPT_DIR / script), "mistyped.txt"],
+                                            cwd=directory, capture_output=True, text=True)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertNotIn("(none)", result.stdout)
+                    self.assertIn("No commits", result.stderr)
+
+    def test_long_history_does_not_abort_before_contributors(self):
+        with tempfile.TemporaryDirectory() as directory:
+            self.fixture(directory)
+            message = "x" * 4000
+            for number in range(60):
+                (Path(directory) / "target.txt").write_text(f"{number}\n")
+                self.git(directory, "commit", "--quiet", "-am", message)
+            result = subprocess.run(["/bin/bash", str(SCRIPT_DIR / "file-history.sh"), "target.txt", "60"],
+                                    cwd=directory, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("Fixture", result.stdout.split("=== Contributors")[1])
 
 
 if __name__ == "__main__":

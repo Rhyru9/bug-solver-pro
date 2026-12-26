@@ -34,6 +34,26 @@
       "evidence_kind": "heuristic"
     },
     {
+      "id": "echo-recipe-04",
+      "domain": "control-flow",
+      "keywords": "return nil error swallowed 200 empty response httperrorhandler",
+      "references": [
+        "references/languages/go/frameworks/echo/playbook.md"
+      ],
+      "heading": "## 4. Handler fails but the client receives 200",
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "echo-recipe-05",
+      "domain": "control-flow",
+      "keywords": "pre use rewrite router path trailing slash middleware 404",
+      "references": [
+        "references/languages/go/frameworks/echo/playbook.md"
+      ],
+      "heading": "## 5. Rewritten path still matches the old route",
+      "evidence_kind": "heuristic"
+    },
+    {
       "id": "echo-boundary",
       "domain": "lifecycle",
       "keywords": "disconnect request context cancellation downstream background resource pool release",

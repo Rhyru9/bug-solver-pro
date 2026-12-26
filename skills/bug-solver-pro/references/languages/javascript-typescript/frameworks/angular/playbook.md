@@ -32,6 +32,22 @@ Version scope matters: examples describe the APIs/modes named in each recipe. Id
 
 **Repair and verify:** Make dependencies reflect intended semantics; do not assume a skipped branch registered its reads. Verify both branch transitions and input updates. [Official contract](https://angular.dev/guide/signals).
 
+## 4. HTTP call is written but never sent
+
+**Mechanism:** `HttpClient` methods return an Observable that sends the request only when subscribed, once per subscription.
+
+**Probe and falsifier:** Check the network panel and count subscriptions. If a request leaves the browser, reject this.
+
+**Repair and verify:** Subscribe where the action belongs, or return the Observable to a caller that does. Verify exactly one request and the error path. [Official contract](https://angular.dev/guide/http/making-requests).
+
+## 5. Destroyed component still reacts to events
+
+**Mechanism:** A subscription to a long-lived Observable outlives the component unless it is ended.
+
+**Probe and falsifier:** Open and close the component several times, then emit once and count callbacks. If only live components react, reject this.
+
+**Repair and verify:** Use `takeUntilDestroyed`, the `async` pipe or an explicit unsubscribe. Verify the callback count after repeated navigation. [Official contract](https://angular.dev/ecosystem/rxjs-interop/take-until-destroyed).
+
 ## Small implementation pattern
 
 Adapt identifiers and imports to the existing project. This illustrates the relevant boundary; it is not a standalone application or an incident reproduction.

@@ -31,3 +31,27 @@ Version scope matters: examples describe the APIs/modes named in each recipe. Id
 **Probe and falsifier:** Record Response.HasStarted before error formatting and identify the first write. A false value at the failure boundary rejects early commitment.
 
 **Repair and verify:** Choose one response owner and handle errors before starting output where possible. After start, use the appropriate abort/stream protocol; verify pre-write and mid-stream failures. [Official contract](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/best-practices).
+
+## 4. Singleton keeps one scoped service forever
+
+**Mechanism:** A singleton that receives a scoped service in its constructor holds that instance for the life of the application.
+
+**Probe and falsifier:** Resolve the singleton in two scopes and compare its inner instance, or build the provider with scope validation on. If the instances differ, reject this.
+
+**Repair and verify:** Shorten the consumer's lifetime, or create a scope per operation with `IServiceScopeFactory`. Verify with scope validation enabled in tests; it is not on by default outside Development. [Official contract](https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection-guidelines).
+
+## 5. User is anonymous in one middleware but authenticated later
+
+**Mechanism:** Middleware runs in registration order, so a component placed before authentication sees no user.
+
+**Probe and falsifier:** Log `User.Identity?.IsAuthenticated` before and after the authentication step. If it is already true in the failing component, reject this.
+
+**Repair and verify:** Place the component after authentication, and after authorization if it depends on that decision. Verify anonymous, authenticated and forbidden requests. [Official contract](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/middleware/).
+
+## 6. Two edits both succeed and one is lost
+
+**Mechanism:** Without a concurrency token, EF Core updates by key only, so a stale edit overwrites a newer one without an error.
+
+**Probe and falsifier:** Load one row in two contexts, save both, and inspect the `WHERE` clause. If it includes a version, reject this.
+
+**Repair and verify:** Configure a token, carry the original version through the client, and handle `DbUpdateConcurrencyException`. Verify that the second edit is rejected or merged as intended. [Official contract](https://learn.microsoft.com/en-us/ef/core/saving/concurrency).

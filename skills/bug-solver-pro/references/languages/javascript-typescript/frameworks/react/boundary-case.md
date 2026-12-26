@@ -1,6 +1,6 @@
 # React: Editing the second row changes the first row's draft
 
-Read with the [playbook](playbook.md). This closes a specific boundary gap identified in the [coverage audit](../../../../coverage/gap-audit.md); it is an authored technique, not an observed incident.
+Read with the [playbook](playbook.md). Authored technique, not an observed incident.
 
 **Mechanism and prerequisites:** Component state follows position/type/key identity, not the business entity described by props. Index keys can preserve the wrong local draft after reorder; nested component definitions can instead cause unexpected resets.
 

@@ -56,16 +56,14 @@ display_result() {
   if [ -s "$1" ]; then cat "$1"; else echo "(none)"; fi
 }
 
+# Group by file path below the searched directory; line text and parent folders must not decide the group.
 filter_result() {
-  local pattern="$1" output="$2" status
-  if grep -Ei "$pattern" "$WORK_DIR/all" > "$output"; then
-    return 0
-  else
-    status=$?
-  fi
-  if [ "$status" -eq 1 ]; then return 0; fi
-  echo "Usage result filtering failed (status $status)." >&2
-  return 2
+  SEARCH_ROOT="$DIR" GROUP="$1" awk '{
+    path = $0
+    if (index(path, ENVIRON["SEARCH_ROOT"]) == 1) path = substr(path, length(ENVIRON["SEARCH_ROOT"]) + 1)
+    sub(/:[0-9]+:.*/, "", path)
+    if (tolower(path) ~ ENVIRON["GROUP"]) print
+  }' "$WORK_DIR/all" > "$2"
 }
 
 echo "=== Direct usages: $SYMBOL ==="
@@ -95,9 +93,10 @@ display_result "$WORK_DIR/tests"
 
 echo
 echo "=== Migrations / seeders / configuration / documentation mentioning the symbol ==="
-filter_result '(migrat|seed|config|\.env|\.ya?ml|\.json|\.md|openapi|swagger)' "$WORK_DIR/related"
+filter_result '(migrat|seed|config|\.ya?ml|\.json|\.md|openapi|swagger)' "$WORK_DIR/related"
 display_result "$WORK_DIR/related"
 
 echo
 echo "NOTE: indirect usages (reflection, dynamic strings, DI, raw queries, templates, external consumers)"
-echo "may be missed. Inspect access logs/metrics and consult consumer owners when contracts are involved."
+echo "may be missed, as may hidden folders (such as CI configuration), ignored files, and credential-like"
+echo "names, which are skipped. Inspect access logs/metrics and consult consumer owners when contracts are involved."

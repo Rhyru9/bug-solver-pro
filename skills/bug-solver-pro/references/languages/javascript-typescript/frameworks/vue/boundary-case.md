@@ -1,6 +1,6 @@
 # Vue: Reading a computed sort changes another component's list
 
-Read with the [playbook](playbook.md). This closes a specific boundary gap identified in the [coverage audit](../../../../coverage/gap-audit.md); it is an authored technique, not an observed incident.
+Read with the [playbook](playbook.md). Authored technique, not an observed incident.
 
 **Mechanism and prerequisites:** A computed getter that calls sort/reverse on the source array mutates shared reactive state while ostensibly deriving a value. The observer becomes a writer.
 

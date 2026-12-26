@@ -239,6 +239,28 @@ class ShellScanTests(unittest.TestCase):
             self.assertNotIn("hidden secret sentinel", result.stdout)
             self.assertNotIn("credential sentinel", result.stdout)
 
+    @unittest.skipUnless(Path("/bin/bash").exists(), "Optional Bash helper")
+    def test_truncated_scan_section_says_so(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            tools = root / "tools"
+            tools.mkdir()
+            source = root / "source"
+            source.mkdir()
+            executable = tools / "gtimeout"
+            executable.write_text('#!/bin/bash\nshift\nexec "$@"\n')
+            executable.chmod(0o755)
+            for command in ("head", "rg" if shutil.which("rg") else "grep"):
+                (tools / command).symlink_to(shutil.which(command))
+            for count, truncated in ((30, False), (31, True)):
+                with self.subTest(count=count):
+                    (source / "example.txt").write_text("TODO sentinel\n" * count)
+                    result = self.run_scan(source, tools)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(result.stdout.count("TODO sentinel"), 30)
+                    self.assertEqual("more matches exist" in result.stdout, truncated)
+
 
 if __name__ == "__main__":
     unittest.main()

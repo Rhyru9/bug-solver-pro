@@ -20,7 +20,7 @@ class PackagingTests(unittest.TestCase):
         root = Path(destination)
         for directory in ("skills", ".claude-plugin", ".github"):
             shutil.copytree(ROOT / directory, root / directory)
-        for filename in ("LICENSE", "README.md", "COMPATIBILITY.md", "CHANGELOG.md"):
+        for filename in ("LICENSE", "README.md", "COMPATIBILITY.md", "CHANGELOG.md", "CODE_OF_CONDUCT.md", "SECURITY.md"):
             shutil.copy2(ROOT / filename, root / filename)
         return root
 
@@ -46,6 +46,25 @@ class PackagingTests(unittest.TestCase):
             manifest.write_text(json.dumps(data))
             with self.assertRaises(ValueError):
                 check_package(root)
+
+    def test_stale_routes_and_catalog_lists_are_rejected(self):
+        changes = [
+            ("skills/bug-solver-pro/SKILL.md", "`references/maintenance/`", "`references/removed-file.md`"),
+            ("skills/bug-solver-pro/references/11-symptom-to-cause.md", "`poison-message`", "`renamed-message`"),
+            ("README.md", " diagnostic patterns", " other patterns"),
+            ("skills/bug-solver-pro/references/languages/go/guide.md", "## Commands that settle a question", "## Commands"),
+            ("skills/bug-solver-pro/references/languages/ruby/libraries.md", "[Docs](https://", "[Docs](http://"),
+        ]
+        for name, before, after in changes:
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as directory:
+                root = self.fixture(directory)
+                check_package(root)
+                path = root / name
+                text = path.read_text(encoding="utf-8")
+                self.assertIn(before, text)
+                path.write_text(text.replace(before, after), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    check_package(root)
 
     def test_extracted_skill_and_plugin_execute_search(self):
         with tempfile.TemporaryDirectory(prefix="bug solver artifacts ") as directory:
@@ -79,6 +98,8 @@ class PackagingTests(unittest.TestCase):
                 self.assertEqual(hit["content"],
                                  (skill / hit["references"][0]).read_text(encoding="utf-8").strip())
                 if index == 1:
+                    # Every relative link in the shipped documents must resolve inside the artifact.
+                    check_package(extracted)
                     plugin = json.loads((extracted / ".claude-plugin/plugin.json").read_text())
                     self.assertEqual(plugin["name"], "bug-solver-pro")
 

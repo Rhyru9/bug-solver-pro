@@ -1,6 +1,6 @@
 # NestJS: ValidationPipe is installed but malformed DTOs still pass
 
-Read with the [playbook](playbook.md). This closes a specific boundary gap identified in the [coverage audit](../../../../coverage/gap-audit.md); it is an authored technique, not an observed incident.
+Read with the [playbook](playbook.md). Authored technique, not an observed incident.
 
 **Mechanism and prerequisites:** TypeScript interfaces, generics, and type-only imports do not necessarily provide concrete runtime DTO metadata for class-based validation. A direct service test also bypasses controller pipes.
 

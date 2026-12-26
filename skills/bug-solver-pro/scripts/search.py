@@ -30,15 +30,22 @@ def render(result):
         lines.append("\nWeak lexical overlap. These leads are not automatically promoted into investigation hypotheses.")
     if result["unmatched_terms"]:
         lines.append(f"Unmatched query terms: {', '.join(result['unmatched_terms'])}")
-    for row in result["results"]:
+    strong = [row for row in result["results"] if row["match_quality"] == "matched"]
+    weak = [row for row in result["results"] if row["match_quality"] != "matched"]
+    # Weak leads stay full only when nothing better exists, so they cannot crowd out a real candidate.
+    for row in strong or weak:
         lines.extend([
             f"\n## {row['id']}: {row['title']} [{row['domain']}; heuristic]",
             f"Matched terms: {', '.join(row['matched_terms'])} | Query coverage: {row['query_coverage']:.0%} | Quality: {row['match_quality']}",
             f"Catalog lead (unverified): {row['mechanism']}",
             f"Experiment: {row['experiment']}", f"Falsifies: {row['falsifies']}",
             f"Verify after fix: {row['verification']}", f"Limits: {row['limits']}",
-            f"Read relative to the skill folder: {', '.join(row['references'])}",
+            f"Read first (relative to the skill folder): {row['references'][0]}"
+            + (f" | then if needed: {', '.join(row['references'][1:])}" if row["references"][1:] else ""),
         ])
+    if strong and weak:
+        lines.append("\n## Weak leads (word overlap only)")
+        lines.extend(f"- {row['id']}: {row['title']} (matched: {', '.join(row['matched_terms'])})" for row in weak)
     if "framework_matches" in result:
         matches = result["framework_matches"]
         lines.extend(["\n## Framework recipe leads", matches["instruction"],

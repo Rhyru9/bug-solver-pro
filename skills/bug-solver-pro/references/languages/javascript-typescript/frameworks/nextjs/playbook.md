@@ -31,3 +31,19 @@ Version scope matters: examples describe the APIs/modes named in each recipe. Id
 **Probe and falsifier:** Compare serialized server inputs with the first client render before effects. A matching initial tree rejects this mechanism.
 
 **Repair and verify:** Render deterministic initial content, then read browser-only values after hydration where appropriate. Fix invalid nesting. Verify direct load and navigation; suppressHydrationWarning only hides a narrow warning. [Official contract](https://nextjs.org/docs/messages/react-hydration-error).
+
+## 4. Public setting has the value of another environment
+
+**Mechanism:** `NEXT_PUBLIC_` values are written into the browser bundle at build time, so changing them when the server starts has no effect.
+
+**Probe and falsifier:** Search the built client bundle for the public value. If the bundle already has the right value, reject this.
+
+**Repair and verify:** Build per environment, or deliver runtime values from the server. Never move a secret to this prefix. Verify the same artifact in two environments. [Official contract](https://nextjs.org/docs/app/guides/environment-variables).
+
+## 5. Page always shows the value from the last build
+
+**Mechanism:** A route that uses no request-time API can be prerendered, so a synchronous database read, `Date` or random value is fixed at build. The rules depend on version and cache settings.
+
+**Probe and falsifier:** Check the route type in the build output and compare two requests in production mode. If it renders per request, reject this.
+
+**Repair and verify:** Choose per-request rendering, for example with `connection()`, or set revalidation on purpose. Verify with a production build, not the development server. [Official contract](https://nextjs.org/docs/app/api-reference/functions/connection).

@@ -34,6 +34,26 @@
       "evidence_kind": "heuristic"
     },
     {
+      "id": "sveltekit-recipe-04",
+      "domain": "lifecycle",
+      "keywords": "env static dynamic private build time variable deploy inlined",
+      "references": [
+        "references/languages/javascript-typescript/frameworks/sveltekit/playbook.md"
+      ],
+      "heading": "## 4. Deployed app keeps the environment value from the build",
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "sveltekit-recipe-05",
+      "domain": "control-flow",
+      "keywords": "redirect try catch thrown load action error swallowed",
+      "references": [
+        "references/languages/javascript-typescript/frameworks/sveltekit/playbook.md"
+      ],
+      "heading": "## 5. Redirect in try/catch is reported as an error",
+      "evidence_kind": "heuristic"
+    },
+    {
       "id": "sveltekit-boundary",
       "domain": "control-flow",
       "keywords": "enhance custom callback update form action success invalidation stale ui",

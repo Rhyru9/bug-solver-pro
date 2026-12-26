@@ -34,6 +34,26 @@
       "evidence_kind": "heuristic"
     },
     {
+      "id": "react-recipe-04",
+      "domain": "state",
+      "keywords": "stale closure useeffect dependency listener interval old state",
+      "references": [
+        "references/languages/javascript-typescript/frameworks/react/playbook.md"
+      ],
+      "heading": "## 4. Event handler or timer keeps reading the first value",
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "react-recipe-05",
+      "domain": "state",
+      "keywords": "mutation usestate same reference object array push no rerender",
+      "references": [
+        "references/languages/javascript-typescript/frameworks/react/playbook.md"
+      ],
+      "heading": "## 5. State changed but the screen does not update",
+      "evidence_kind": "heuristic"
+    },
+    {
       "id": "react-boundary",
       "domain": "state",
       "keywords": "component key reorder draft row index identity list filter wrong state remount",

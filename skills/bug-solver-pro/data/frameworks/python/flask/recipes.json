@@ -34,6 +34,26 @@
       "evidence_kind": "heuristic"
     },
     {
+      "id": "flask-recipe-04",
+      "domain": "state",
+      "keywords": "session modified nested mutable list dict cart not saved cookie",
+      "references": [
+        "references/languages/python/frameworks/flask/playbook.md"
+      ],
+      "heading": "## 4. Nested session change disappears on the next request",
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "flask-recipe-05",
+      "domain": "control-flow",
+      "keywords": "404 errorhandler blueprint json html unknown route api not found",
+      "references": [
+        "references/languages/python/frameworks/flask/playbook.md"
+      ],
+      "heading": "## 5. Blueprint error handler ignores unknown URLs",
+      "evidence_kind": "heuristic"
+    },
+    {
       "id": "flask-boundary",
       "domain": "concurrency",
       "keywords": "concurrent session updates lost cookie save order parallel overwrite",

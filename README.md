@@ -37,9 +37,9 @@ Each framework has local recipes with a mechanism, a probe, observations that wo
 | Rust | Axum, Actix Web |
 | Ruby | Rails |
 
-The [framework index](skills/bug-solver-pro/references/frameworks/index.md) leads to 88 techniques across these 22 modules. A shared catalog adds 54 diagnostic patterns, while 20 observation angles help investigate bugs outside the recorded examples. For an unfamiliar stack, the workflow starts from its actual execution and dependency semantics.
+The [stack index](skills/bug-solver-pro/references/languages/index.md) leads to 135 techniques across these 22 modules. A shared catalog adds 79 diagnostic patterns, while 20 observation angles help investigate bugs outside the recorded examples. For an unfamiliar stack, the workflow starts from its actual execution and dependency semantics.
 
-These are authored techniques supported by contracts and specific probes. The [coverage audit](skills/bug-solver-pro/references/coverage/gap-audit.md) and [data audit](skills/bug-solver-pro/references/coverage/data-audit.md) record their evidence and remaining gaps. Executed FastAPI and SQLite fixtures check a few bounded cases; they do not establish debugging quality for every framework, version, or agent.
+These are authored techniques supported by contracts and specific probes. The [coverage audit](skills/bug-solver-pro/references/maintenance/gap-audit.md) and [data audit](skills/bug-solver-pro/references/maintenance/data-audit.md) record their evidence and remaining gaps. Executed FastAPI and SQLite fixtures check a few bounded cases; they do not establish debugging quality for every framework, version, or agent.
 
 ## Install from GitHub
 
@@ -87,14 +87,17 @@ This route uses `/bug-solver-pro:bug-solver-pro`. Add `--scope project` to the i
 The optional search runs locally with Python 3.9+ and its standard library. Replace `<skill-root>` with the installed directory containing `SKILL.md`; run the script through that path from the application you are debugging.
 
 ```bash
+python3 "<skill-root>/scripts/detect_stack.py" .
 python3 "<skill-root>/scripts/search.py" "duplicate webhook retry" --plan
 python3 "<skill-root>/scripts/search.py" "body signature whitespace" --framework Express --json
 python3 "<skill-root>/scripts/search.py" "unexplained boundary failure" --explore
 ```
 
+`detect_stack.py` lists the frameworks declared in a project and the local files to read for each. It reads manifests only, so it does not prove which framework is running.
+
 Use a few sanitized English symptom terms. Search returns shared mechanisms and matching local framework sections. `--framework` restricts recipe leads to the named stack and includes its full local playbook. `--plan` adds candidate experiments; `--explore` supplies observation angles without generating hypotheses. If your interpreter is named `python` or `py -3`, use that instead.
 
-A search result is a lead to inspect. Scores measure word overlap, and a strong match still needs code and evidence. JSON keeps shared-catalog status separate from `framework_matches`, so a missing shared pattern can coexist with a useful framework recipe. The [tooling reference](skills/bug-solver-pro/references/17-structured-tooling.md) describes the output, filters, validation, and limits.
+A search result is a lead to inspect. Scores measure word overlap, and a strong match still needs code and evidence. JSON keeps shared-catalog status separate from `framework_matches`, so a missing shared pattern can coexist with a useful framework recipe. The [tooling reference](skills/bug-solver-pro/references/17-structured-tooling.md) describes the output, filters, and limits.
 
 ## Upgrade and remove
 
@@ -114,15 +117,15 @@ claude plugin marketplace update rhyru9-skills
 claude plugin update bug-solver-pro@rhyru9-skills
 ```
 
-Package version 1.1.0 keeps the skill name, installation layout, existing search flags, shared data schema, and shared result fields. It adds framework recipe results and `--framework`; JSON consumers should tolerate the additional fields. Reinstall or update the whole skill rather than copying individual new scripts into an older installation.
+Package version 1.2.0 keeps the skill name, installation layout, existing search flags, shared data schema, and shared result fields. Some reference files moved; see the [compatibility guide](COMPATIBILITY.md#updating-from-11x). JSON consumers should tolerate additional fields. Reinstall or update the whole skill rather than copying individual new scripts into an older installation.
 
 ## Extend the skill
 
 <a id="skill-contents"></a>
 
-The entrypoint is [SKILL.md](skills/bug-solver-pro/SKILL.md). Shared reasoning lives in `references/`; language and framework guides live beneath `references/languages/`. Framework retrieval metadata lives in `data/frameworks/<language>/<framework>/recipes.json` and points to the local Markdown that owns the technique.
+The entrypoint is [SKILL.md](skills/bug-solver-pro/SKILL.md). It walks through six steps, each with a condition to meet before moving on. Shared reasoning lives in `references/`; material for maintainers is in `references/maintenance/`; language and framework guides live beneath `references/languages/`. Framework retrieval metadata lives in `data/frameworks/<language>/<framework>/recipes.json` and points to the local Markdown that owns the technique.
 
-To add coverage, start with a concrete debugging gap and the [module template](skills/bug-solver-pro/templates/stack-module.md). Include a discriminator, repair tradeoffs, verification, and evidence limits. Update the index when changing a recipe's heading. The [.github contributor guide](.github/CONTRIBUTING.md) covers data contracts, validation, and building installable ZIPs.
+To add coverage, start with a concrete debugging gap and the [module template](skills/bug-solver-pro/references/maintenance/stack-module-template.md). Include a discriminator, repair tradeoffs, verification, and evidence limits. Update the index when changing a recipe's heading. The [.github contributor guide](.github/CONTRIBUTING.md) covers data contracts, validation, and building installable ZIPs.
 
 Report a bug or missing diagnostic angle in [GitHub issues](https://github.com/Rhyru9/bug-solver-pro/issues). Changes are recorded in [CHANGELOG.md](CHANGELOG.md).
 

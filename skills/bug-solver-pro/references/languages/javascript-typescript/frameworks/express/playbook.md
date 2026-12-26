@@ -31,3 +31,19 @@ Version scope matters: examples describe the APIs/modes named in each recipe. Id
 **Probe and falsifier:** Compare direct and proxy requests with sanitized protocol/IP observations. If the proxy-derived values are correct, inspect cookie attributes/session storage instead.
 
 **Repair and verify:** Configure only the actual trusted proxy path and ensure it overwrites forwarded headers. Do not enable trust proxy indiscriminately. Verify both legitimate forwarding and untrusted-header input. [Official contract](https://expressjs.com/en/guide/behind-proxies/).
+
+## 4. Query parameter is sometimes an array or object
+
+**Mechanism:** The query parser returns an array for a repeated key, and an object with the extended parser. Code that assumes a string then fails or builds an unintended filter.
+
+**Probe and falsifier:** Send the key once and twice and log only the type. If the type is constant, reject this.
+
+**Repair and verify:** Validate the shape at the boundary and reject or normalize other types. Verify missing, single, repeated and nested forms with the configured parser. [Official contract](https://expressjs.com/en/5x/api/request/).
+
+## 5. A fixed path is handled by the parameter route
+
+**Mechanism:** Routes and middleware run in registration order, so `/users/:id` registered first also receives `/users/me`.
+
+**Probe and falsifier:** Log the matched `req.route.path`. If it is the fixed route, reject this.
+
+**Repair and verify:** Register fixed paths first or restrict the parameter. Verify the fixed path, a valid ID and an invalid ID. [Official contract](https://expressjs.com/en/guide/writing-middleware/).

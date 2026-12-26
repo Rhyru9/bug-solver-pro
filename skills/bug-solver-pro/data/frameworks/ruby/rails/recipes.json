@@ -34,6 +34,36 @@
       "evidence_kind": "heuristic"
     },
     {
+      "id": "rails-recipe-04",
+      "domain": "contracts",
+      "keywords": "strong parameters permit unpermitted attribute ignored params silently",
+      "references": [
+        "references/languages/ruby/frameworks/rails/playbook.md"
+      ],
+      "heading": "## 4. Submitted field is not saved and no error appears",
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "rails-recipe-05",
+      "domain": "representation",
+      "keywords": "time zone date today date current time.zone utc midnight day boundary",
+      "references": [
+        "references/languages/ruby/frameworks/rails/playbook.md"
+      ],
+      "heading": "## 5. Records land on the wrong day near midnight",
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "rails-recipe-06",
+      "domain": "concurrency",
+      "keywords": "validates uniqueness duplicate race unique index recordnotunique",
+      "references": [
+        "references/languages/ruby/frameworks/rails/playbook.md"
+      ],
+      "heading": "## 6. Uniqueness validation passes but duplicates exist",
+      "evidence_kind": "heuristic"
+    },
+    {
       "id": "rails-boundary",
       "domain": "concurrency",
       "keywords": "optimistic locking stale edit lock version staleobjecterror overwrite",

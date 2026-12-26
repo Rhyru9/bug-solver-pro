@@ -34,6 +34,26 @@
       "evidence_kind": "heuristic"
     },
     {
+      "id": "vue-recipe-04",
+      "domain": "state",
+      "keywords": "reactive replace object reassign lost reactivity ref",
+      "references": [
+        "references/languages/javascript-typescript/frameworks/vue/playbook.md"
+      ],
+      "heading": "## 4. Component stops updating after new data is assigned",
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "vue-recipe-05",
+      "domain": "state",
+      "keywords": "watch deep getter nested property not triggered callback",
+      "references": [
+        "references/languages/javascript-typescript/frameworks/vue/playbook.md"
+      ],
+      "heading": "## 5. Watcher misses a nested change",
+      "evidence_kind": "heuristic"
+    },
+    {
       "id": "vue-boundary",
       "domain": "lifecycle",
       "keywords": "computed sort reverse mutates source shared reactive array getter observer writer",

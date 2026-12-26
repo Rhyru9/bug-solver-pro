@@ -34,6 +34,26 @@
       "evidence_kind": "heuristic"
     },
     {
+      "id": "symfony-recipe-04",
+      "domain": "security",
+      "keywords": "access_control order first match role path regex firewall",
+      "references": [
+        "references/languages/php/frameworks/symfony/playbook.md"
+      ],
+      "heading": "## 4. A specific access rule never applies",
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "symfony-recipe-05",
+      "domain": "lifecycle",
+      "keywords": "entitymanager closed flush exception doctrine worker messenger",
+      "references": [
+        "references/languages/php/frameworks/symfony/playbook.md"
+      ],
+      "heading": "## 5. One failed flush breaks all later database work",
+      "evidence_kind": "heuristic"
+    },
+    {
       "id": "symfony-boundary",
       "domain": "state",
       "keywords": "doctrine identity map persist flush commit managed entity database independent read",

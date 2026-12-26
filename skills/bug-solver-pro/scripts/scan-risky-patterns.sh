@@ -42,10 +42,10 @@ search() {
 }
 
 section() {
-  local title="$1" pattern="$2" out status
+  local title="$1" pattern="$2" out status line count=0
   echo
   echo "=== $title ==="
-  if out=$(search "$pattern" | head -n "$MAX"); then
+  if out=$(search "$pattern" | head -n "$((MAX + 1))"); then
     status=0
   else
     status=$?
@@ -55,7 +55,15 @@ section() {
     echo "Search failed for '$title' (status $status); empty output is not evidence of no matches." >&2
     return 2
   fi
-  if [ -z "$out" ]; then echo "(none)"; else echo "$out"; fi
+  if [ -z "$out" ]; then echo "(none)"; return 0; fi
+  while IFS= read -r line; do
+    count=$((count + 1))
+    if [ "$count" -gt "$MAX" ]; then
+      echo "(showing the first $MAX; more matches exist, so narrow the directory)"
+      break
+    fi
+    printf '%s\n' "$line"
+  done <<< "$out"
 }
 
 section "Empty single-line catch/except blocks (swallowed errors)" \

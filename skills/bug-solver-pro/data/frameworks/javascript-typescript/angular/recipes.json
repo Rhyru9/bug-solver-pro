@@ -34,6 +34,26 @@
       "evidence_kind": "heuristic"
     },
     {
+      "id": "angular-recipe-04",
+      "domain": "control-flow",
+      "keywords": "httpclient observable subscribe cold request not sent",
+      "references": [
+        "references/languages/javascript-typescript/frameworks/angular/playbook.md"
+      ],
+      "heading": "## 4. HTTP call is written but never sent",
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "angular-recipe-05",
+      "domain": "lifecycle",
+      "keywords": "takeuntildestroyed unsubscribe memory leak subscription destroyed component",
+      "references": [
+        "references/languages/javascript-typescript/frameworks/angular/playbook.md"
+      ],
+      "heading": "## 5. Destroyed component still reacts to events",
+      "evidence_kind": "heuristic"
+    },
+    {
       "id": "angular-boundary",
       "domain": "lifecycle",
       "keywords": "interceptor retry deep body mutation cloned request array accumulates payload",

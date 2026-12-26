@@ -31,3 +31,19 @@ Version scope matters: examples describe the APIs/modes named in each recipe. Id
 **Probe and falsifier:** Process A and B in one worker, then B in a fresh worker; compare synthetic tenant/state markers. Identical clean behavior rejects retained state.
 
 **Repair and verify:** Prefer operation-local state; for stateful services implement supported reset behavior and inspect worker reset configuration/version. Verify retries and sequential messages without relying on worker restarts. [Official contract](https://symfony.com/doc/current/messenger.html).
+
+## 4. A specific access rule never applies
+
+**Mechanism:** Only the first matching `access_control` entry is used, so an earlier broad path hides a later specific one.
+
+**Probe and falsifier:** List the entries in order and mark the first match for the failing path, method, host and IP. If it is the intended entry, reject this.
+
+**Repair and verify:** Put specific entries first and anchor the paths. Verify allowed and denied roles for both the specific and the broad path. [Official contract](https://symfony.com/doc/current/security/access_control.html).
+
+## 5. One failed flush breaks all later database work
+
+**Mechanism:** Doctrine closes the `EntityManager` when `flush()` throws. Code that catches the error and continues, such as a long-running worker, then fails on unrelated work.
+
+**Probe and falsifier:** Find the first exception and check `isOpen()` right after it. If the manager is still open, reject this.
+
+**Repair and verify:** Handle the first error, roll back, then reset the manager through the registry and reload entities. Verify a valid message after a failing one in the same worker. [Official contract](https://www.doctrine-project.org/projects/doctrine-orm/en/3.6/reference/transactions-and-concurrency.html).

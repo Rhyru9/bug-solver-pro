@@ -1,6 +1,6 @@
 # Next.js: A hidden button still allows a server-side mutation
 
-Read with the [playbook](playbook.md). This closes a specific boundary gap identified in the [coverage audit](../../../../coverage/gap-audit.md); it is an authored technique, not an observed incident.
+Read with the [playbook](playbook.md). Authored technique, not an observed incident.
 
 **Mechanism and prerequisites:** A Server Action/server function is an independently reachable server entrypoint. Hiding UI or checking access only in a layout does not enforce authorization at the mutation's owner.
 

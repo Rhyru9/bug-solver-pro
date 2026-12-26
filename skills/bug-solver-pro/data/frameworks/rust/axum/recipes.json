@@ -34,6 +34,26 @@
       "evidence_kind": "heuristic"
     },
     {
+      "id": "axum-recipe-04",
+      "domain": "lifecycle",
+      "keywords": "extension missing 500 layer state extractor internal server error",
+      "references": [
+        "references/languages/rust/frameworks/axum/playbook.md"
+      ],
+      "heading": "## 4. Handler returns 500 before its body runs",
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "axum-recipe-05",
+      "domain": "performance",
+      "keywords": "blocking executor spawn_blocking sleep cpu async latency tokio stall",
+      "references": [
+        "references/languages/rust/frameworks/axum/playbook.md"
+      ],
+      "heading": "## 5. One slow handler delays unrelated requests",
+      "evidence_kind": "heuristic"
+    },
+    {
       "id": "axum-boundary",
       "domain": "contracts",
       "keywords": "route layer fallback unknown url 404 401 authentication scope matched routes",

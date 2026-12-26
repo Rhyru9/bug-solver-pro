@@ -34,6 +34,26 @@
       "evidence_kind": "heuristic"
     },
     {
+      "id": "gin-recipe-04",
+      "domain": "representation",
+      "keywords": "binding required false zero boolean pointer validation shouldbindjson",
+      "references": [
+        "references/languages/go/frameworks/gin/playbook.md"
+      ],
+      "heading": "## 4. Valid false or zero is rejected as missing",
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "gin-recipe-05",
+      "domain": "control-flow",
+      "keywords": "use middleware order route registered before group auth skipped",
+      "references": [
+        "references/languages/go/frameworks/gin/playbook.md"
+      ],
+      "heading": "## 5. Middleware does not run for some routes",
+      "evidence_kind": "heuristic"
+    },
+    {
       "id": "gin-boundary",
       "domain": "integration",
       "keywords": "second binder eof body consumed shouldbindbodywith multiple structs json stream",

@@ -1,6 +1,6 @@
 # Gin: A second binder sees EOF although the request body was valid
 
-Read with the [playbook](playbook.md). This closes a specific boundary gap identified in the [coverage audit](../../../../coverage/gap-audit.md); it is an authored technique, not an observed incident.
+Read with the [playbook](playbook.md). Authored technique, not an observed incident.
 
 **Mechanism and prerequisites:** Ordinary body binding consumes the request stream. Middleware or a first binder can leave no bytes for a later independent parse; this differs from malformed JSON.
 

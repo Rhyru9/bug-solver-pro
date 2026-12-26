@@ -30,11 +30,20 @@ echo "=== Files most frequently changed alongside $FILE (among the last $LIMIT c
 git --no-pager log --follow -n "$LIMIT" --pretty=tformat:'%H' -- "$FILE" > "$WORK_DIR/commits" </dev/null
 : > "$WORK_DIR/files"
 while IFS= read -r commit; do
-  git --no-pager show --pretty=format: --name-only "$commit" >> "$WORK_DIR/files" </dev/null
+  git --no-pager -c core.quotePath=false show --pretty=format: --name-only "$commit" >> "$WORK_DIR/files" </dev/null
 done < "$WORK_DIR/commits"
 
-# Read the target as a literal line instead of an awk variable with escape rules.
-printf '%s\n' "$FILE" > "$WORK_DIR/target"
+# A mistyped or uncommitted path has no history; that is not evidence of no coupling.
+if [ ! -s "$WORK_DIR/commits" ]; then
+  echo "No commits touch '$FILE'. Check the path (relative to the current directory) and whether it is committed." >&2
+  exit 2
+fi
+
+# Git prints names from the repository root, so resolve the target the same way before excluding it.
+git -c core.quotePath=false ls-files --full-name -- "$FILE" </dev/null > "$WORK_DIR/target"
+if [ "$(awk 'END { print NR }' "$WORK_DIR/target")" -ne 1 ]; then
+  printf '%s%s\n' "$(git rev-parse --show-prefix)" "${FILE#./}" > "$WORK_DIR/target"
+fi
 awk 'NR == FNR { target=$0; next } length($0) && $0 != target' "$WORK_DIR/target" "$WORK_DIR/files" \
   | sort | uniq -c | sort -rn | awk -v maximum="$TOP" 'NR <= maximum' > "$WORK_DIR/result"
 if [ -s "$WORK_DIR/result" ]; then cat "$WORK_DIR/result"; else echo "(none)"; fi
@@ -42,4 +51,4 @@ if [ -s "$WORK_DIR/result" ]; then cat "$WORK_DIR/result"; else echo "(none)"; f
 echo
 echo "Interpretation: high counts suggest possible logic/contract coupling with $FILE."
 echo "Review these files during impact analysis (templates/impact-analysis.md), even if searches did not find them."
-echo "Limits: line-based Git paths and prior names across renames need manual review; co-change is not proof of coupling."
+echo "Limits: unusual Git paths and prior names across renames need manual review; co-change is not proof of coupling."

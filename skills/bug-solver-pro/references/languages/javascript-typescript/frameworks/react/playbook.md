@@ -32,6 +32,22 @@ Version scope matters: examples describe the APIs/modes named in each recipe. Id
 
 **Repair and verify:** Make setup reversible and cleanup symmetrical. Place user-triggered mutations in the appropriate event flow. Verify remount and production behavior; a run-once ref is not cleanup. [Official contract](https://react.dev/reference/react/useEffect).
 
+## 4. Event handler or timer keeps reading the first value
+
+**Mechanism:** A function created in an Effect keeps the values of the render that created it. With an empty dependency list it is never replaced.
+
+**Probe and falsifier:** Log the value in the handler and in the render after an update. If both are current, reject this.
+
+**Repair and verify:** List the values the Effect reads, or use an updater function when only the previous state is needed. Verify the new value and that old listeners are removed. [Official contract](https://react.dev/reference/react/useEffect).
+
+## 5. State changed but the screen does not update
+
+**Mechanism:** React skips the update when the new value is the same object by `Object.is`, so changing an object in place and setting it again does nothing.
+
+**Probe and falsifier:** Compare the references before and after with `Object.is`. If they differ, reject this.
+
+**Repair and verify:** Create a new object or array along the changed path. Verify the screen and that earlier values stay unchanged. [Official contract](https://react.dev/reference/react/useState).
+
 ## Small implementation pattern
 
 Adapt identifiers and imports to the existing project. This illustrates the relevant boundary; it is not a standalone application or an incident reproduction.

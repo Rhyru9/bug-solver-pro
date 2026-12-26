@@ -34,6 +34,26 @@
       "evidence_kind": "heuristic"
     },
     {
+      "id": "django-recipe-04",
+      "domain": "concurrency",
+      "keywords": "save update_fields stale instance overwrite field lost update F expression",
+      "references": [
+        "references/languages/python/frameworks/django/playbook.md"
+      ],
+      "heading": "## 4. Saving one field restores an older value of another",
+      "evidence_kind": "heuristic"
+    },
+    {
+      "id": "django-recipe-05",
+      "domain": "performance",
+      "keywords": "prefetch_related filter n+1 query count related manager loop",
+      "references": [
+        "references/languages/python/frameworks/django/playbook.md"
+      ],
+      "heading": "## 5. Prefetched relation still queries once per object",
+      "evidence_kind": "heuristic"
+    },
+    {
       "id": "django-boundary",
       "domain": "concurrency",
       "keywords": "get or create get_or_create uniqueness constraint concurrent duplicate rows",

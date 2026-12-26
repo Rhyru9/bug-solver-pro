@@ -1,6 +1,6 @@
 # Actix Web: Increasing HTTP workers exhausts database connections
 
-Read with the [playbook](playbook.md). This closes a specific boundary gap identified in the [coverage audit](../../../../coverage/gap-audit.md); it is an authored technique, not an observed incident.
+Read with the [playbook](playbook.md). Authored technique, not an observed incident.
 
 **Mechanism and prerequisites:** Each worker builds an App. A separately created connection pool inside the factory multiplies the pool budget across workers and process replicas; a pool limit is not necessarily a service-wide limit.
 

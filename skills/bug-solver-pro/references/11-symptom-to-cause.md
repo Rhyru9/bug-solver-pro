@@ -25,6 +25,28 @@ Quick investigation prompts. Each row is a **hypothesis to test**, not a conclus
 | Fixed bug returns | Symptom-only fix, missed related bugs, branch drift, corrupted legacy data | Search related patterns; inspect data/branches |
 | Different endpoints disagree | Duplicate logic, different filters/caches/data sources | Compare code paths and queries |
 | Webhook/job executes twice | At-least-once delivery, retries, cron on multiple instances, missing dedupe | Inspect IDs/dedupe keys, schedules, instance counts |
+| Wrong branch, discount or flag result | Inverted, mis-grouped or incomplete condition; coerced operand | Write the decision table; evaluate one input per row |
+| Record saves or syncs repeatedly without end | Hook, webhook or sync triggering itself | Trace origin and value of each write after one update |
+| Scheduled job runs several times, overlaps, or never runs | Undefined schedule owner, slow run, no live scheduler, schedule time zone | Log due time, instance, start and finish |
+| Database rejects a valid-looking write | Missing parent, write order, legacy rows, reset sequence | Read the named constraint and the conflicting rows |
+| Deleted or archived records reappear | Path bypasses a default filter; stale projection | Compare final SQL across list, count, join and export |
+| Works in curl or Postman, blocked in the browser | Cross-origin policy, missing headers on error or redirect | Capture preflight and actual responses |
+| Login succeeds, then the user is anonymous or loops | Cookie scope or attributes, session store not shared, redirect condition | Trace Set-Cookie, next Cookie header, session lookup |
+| Valid token rejected on some servers | Clock offset, seconds versus milliseconds, wrong key | Compare issuer and verifier time and claims |
+| 413, 502, 503 or 504 not seen by the application | Proxy size, timeout, health or routing rule | Match proxy and application logs by request identity |
+| Connection reset after idle time | Pooled connection already closed by peer or firewall | Compare pool lifetime with every idle timeout |
+| Queue stuck on one message | Permanent failure retried without a terminal outcome | Trace attempts and progress of the next message |
+| Queue backlog keeps growing | Arrival exceeds completion, uneven partitions, retries | Measure arrival, completion and time per partition |
+| Work lost during deploy or restart | Exit before accepted work completes or is requeued | Stop an instance during one marked operation |
+| Client stale after reconnect | Events lost between disconnect and resubscribe | Number events; reconnect and compare |
+| One query slow without a code change | Changed plan, statistics, parameter value or type conversion | Compare actual plans and row estimates |
+| Requests stall during a migration | Schema lock and queued statements | Inspect lock holders and waiters |
+| Process killed or writes fail without an application error | Memory, disk, descriptor or container limit | Read exit reason and usage against the limit |
+| Behavior changed after an upgrade | Changed default, error type, ordering or transitive dependency | Diff resolved versions; change one package |
+| Setting has no effect | Precedence, naming, parsing, build-time value, missing restart | Report the source and redacted effective value in the process |
+| Values in the wrong column or parameter | Positional binding, header or delimiter drift | Send distinguishable marker values |
+| Wrong sort order or failed equality | String versus number, collation, case, inconsistent comparator | Compare the failing pair in each layer |
+| Quote or special character breaks an operation | Input concatenated into a query, command or template | Inspect the final statement and bound values |
 | **No matching row** | Incomplete catalog | Map invariants/boundaries; discover semantics in `14`, experiments in `15`, research in `13` as needed |
 
 ## Usage
@@ -33,3 +55,21 @@ Quick investigation prompts. Each row is a **hypothesis to test**, not a conclus
 2. Turn proposed causes into hypotheses using `02-root-cause-analysis.md`.
 3. Run discriminating checks; reject a prediction contradicted by sufficiently reliable observations. Missing/ambiguous evidence → INCONCLUSIVE, not automatically REJECTED.
 4. Do not stop at the first plausible row.
+
+## Catalog entries by domain
+
+Each ID below has a mechanism, experiment, falsifier and limits in `data/patterns.json`. Without Python, search that file for `"id": "<id>"` and read the record.
+
+| Domain | IDs |
+|---|---|
+| concurrency | `duplicate-delivery`, `check-then-act`, `commit-reply-ambiguity`, `commit-publish-gap`, `lost-update`, `deadlock-lock-order`, `out-of-order-write`, `write-skew`, `lease-fencing`, `scheduled-run-overlap` |
+| state | `stale-projection`, `tenant-state-leak`, `legacy-data-shape`, `numeric-representation`, `partial-batch`, `durability-gap`, `stale-cache-refill`, `constraint-rejection`, `implicit-scope-omitted`, `duplicate-rule-drift` |
+| contracts | `date-boundary`, `consumer-contract-drift`, `dependency-behavior-change`, `cross-origin-rejection` |
+| performance | `resource-retention`, `query-amplification`, `pool-exhaustion`, `scheduler-starvation`, `algorithmic-growth`, `retry-amplification`, `consumer-lag`, `query-plan-change`, `schema-change-lock`, `host-resource-limit` |
+| testing | `shared-test-state`, `incorrect-oracle`, `mocked-boundary-gap`, `uncontrolled-nondeterminism` |
+| diagnosis | `deployment-mismatch`, `patch-chain`, `observer-effect`, `source-artifact-mapping`, `effective-configuration`, `lost-fix` |
+| representation | `missing-empty-confusion`, `unicode-normalization`, `integer-overflow`, `query-cardinality`, `null-membership`, `comparison-semantics`, `positional-mapping` |
+| lifecycle | `aliasing-mutation`, `use-after-release`, `session-state-reuse`, `initialization-order`, `cleanup-masks-failure`, `shutdown-interruption` |
+| control-flow | `unawaited-work`, `swallowed-failure`, `invalid-state-transition`, `pagination-instability`, `off-by-one-boundary`, `nonterminating-progress`, `condition-mismatch`, `event-feedback-loop` |
+| integration | `partial-stream-framing`, `truncated-write`, `external-retry-policy`, `native-abi-mismatch`, `clock-disagreement`, `poison-message`, `stale-connection-reuse`, `intermediary-limit`, `reconnect-gap` |
+| security | `authorization-boundary`, `canonicalization-boundary`, `credential-scope-reuse`, `session-cookie-scope`, `input-interpreted-as-code` |

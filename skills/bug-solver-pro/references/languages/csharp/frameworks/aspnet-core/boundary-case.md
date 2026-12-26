@@ -1,6 +1,6 @@
 # ASP.NET Core: Filtered Include returns entities outside the filter
 
-Read with the [playbook](playbook.md). This closes a specific boundary gap identified in the [coverage audit](../../../../coverage/gap-audit.md); it is an authored technique, not an observed incident.
+Read with the [playbook](playbook.md). Authored technique, not an observed incident.
 
 **Mechanism and prerequisites:** With EF Core tracking, navigation fixup can attach already tracked related entities even when they fail the current filtered Include. SQL results and the final in-memory graph need not have identical membership.
 

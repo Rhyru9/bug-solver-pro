@@ -1,6 +1,6 @@
 # Stack module authoring template
 
-Use this structure when adding a maintained module under [language modules](../references/languages/index.md). Replace the authoring prompts with concrete questions and experiments before linking a new module.
+Use this structure when adding a maintained module under [language modules](../languages/index.md). Replace the authoring prompts with concrete questions and experiments before linking a new module.
 
 ## Scope and parent
 
@@ -12,7 +12,7 @@ List the manifests, resolved dependencies, runtime/build settings, configuration
 
 ## Diagnostic questions
 
-Describe stack-specific value, ownership, lifecycle, scheduling, persistence, or integration questions that change debugging decisions. Keep shared mechanisms in shared references. Avoid version-independent claims about configurable defaults.
+For a language guide, include `## Traps to rule out early` (each trap with a quick check), `## Commands that settle a question`, and `## Libraries` linking a sibling `libraries.md` whose rows cite official documentation. Execute each trap on the language runtime before writing it as fact. Cover missing values, numbers, text encoding, dates, equality, aliasing, hidden errors, concurrency, state between processes, timeouts, serialization and build configuration, or note why one does not apply. Describe stack-specific value, ownership, lifecycle, scheduling, persistence, or integration questions that change debugging decisions. Keep shared mechanisms in shared references. Avoid version-independent claims about configurable defaults.
 
 ## Local debugging playbook
 
@@ -34,6 +34,6 @@ Describe checks for the failing trigger, healthy behavior, and relevant partial 
 
 ## Integrate the module
 
-Link a language from the module index; link a framework from the language index, dedicated framework index, and its parent language guide. Run `scripts/check_package.py` from the repository root to check recursive links. Do not create empty directories for planned support.
+Link a language from the stack index; link a framework from the stack index and its parent language guide. Add one detection rule in `scripts/detect_stack.py`; a test compares the rules with the module folders. Run the source repository's package check (`check_package.py`) to check recursive links. Do not create empty directories for planned support.
 
-Create `data/frameworks/<language>/<framework>/recipes.json` using the per-framework data contract in structured tooling. Index every numbered recipe and optional boundary-case title exactly once with stable IDs, the relevant diagnostic domain, useful symptom aliases, one owning reference and its exact heading. Do not duplicate the recipe text into JSON. Update the index when renaming source headings or adding/removing recipes; validators detect omissions and stale routes. Add representative retrieval queries and confusing/irrelevant controls when extending coverage. The CLI discovers the new data file without a hardcoded registry entry.
+Create `data/frameworks/<language>/<framework>/recipes.json` using the [data contracts](data-contracts.md). Index every numbered recipe and optional boundary-case title exactly once with stable IDs, the relevant diagnostic domain, useful symptom aliases, one owning reference and its exact heading. Do not duplicate the recipe text into JSON. Update the index when renaming source headings or adding/removing recipes; validators detect omissions and stale routes. Add representative retrieval queries and confusing/irrelevant controls when extending coverage. The CLI discovers the new data file without a hardcoded registry entry.

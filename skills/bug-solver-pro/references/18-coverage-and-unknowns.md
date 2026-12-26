@@ -2,25 +2,25 @@
 
 Use when a query has no applicable result, evidence contradicts a familiar pattern, a repair leaves unexplained behavior, or several interacting mechanisms may be involved. The catalog is open-ended; an unrecorded bug is not an exceptional case requiring a guessed match.
 
-The maintained [gap audit](coverage/gap-audit.md) records concrete weaknesses, fixes, evidence levels, and remaining runtime/stack limits. Use [causal decision gates](19-causal-decision-procedure.md) to avoid false rejection and [composed failures](20-composed-failures.md) for interactions. Framework-specific boundary cases are indexed in the audit and loaded by the CLI when `--framework` is supplied.
+Use [causal decision gates](19-causal-decision-procedure.md) to avoid false rejection and [composed failures](20-composed-failures.md) for interactions. `--framework` loads the framework's boundary case with its playbook.
 
 ## Mechanism coverage
 
-The following are candidate angles, not confirmed causes or a requirement to inspect every row. New seed records in `data/patterns.json` are curated from these questions and references `14` and `15`. They are reasoning heuristics, not independently established framework facts or observed incidents.
+These are candidate angles, not confirmed causes or a checklist. Catalog IDs per domain are listed in [symptoms](11-symptom-to-cause.md).
 
 | Domain | Angles represented | Distinguishing evidence |
 |---|---|---|
-| Representation | Missing/null/empty/zero, encoding/normalization, numeric bounds; existing numeric/date guidance | Original bytes/types and intermediate values versus an independent contract |
-| Lifecycle | Aliasing, use after release, reused sessions, initialization order, cleanup masking failure | Ownership, identities, acquire/release events and prerequisite readiness |
-| Control flow | Unawaited work, dropped errors, invalid transitions, pagination, range bounds, nontermination | Required completion/error paths, state transitions and progress measures |
-| Concurrency | Duplicate delivery, check-then-act, ambiguous commit, commit/publish gap, lost updates, deadlocks, stale completion | Versions, operation IDs, real atomic boundaries and controlled happens-before order |
-| State | Cache/replica disagreement, tenant state, legacy shapes, partial batches, durability | Authoritative state and projections, initial data, commit/recovery boundaries |
-| Contracts | Producer/consumer drift, date/instant interpretation | Actual payloads, declared expectations and both consumer versions |
-| Integration | Stream framing, short writes, external retry semantics, native ABI boundaries | Bytes, completion counts, provider responses and actual layouts/ownership |
-| Security | Wrong resource/actor decision, validation/use representation gap, credential lifecycle | Isolated authorized/denied fixtures and effective identities before effects |
-| Performance | Query amplification, retention, pool exhaustion, scheduling starvation, input growth | Comparable workload, wait ownership, operation counts and profiles |
-| Testing | Shared state, incorrect oracle, mocked-boundary gap | Independent expected behavior and the actual failing boundary |
-| Diagnosis | Environment/artifact drift, patch chains, observer effects, source-map mismatch | Executing artifact identity, equivalent controls and original uninstrumented behavior |
+| Representation | Missing/null/empty/zero, encoding/normalization, numeric bounds, comparison rules, positional mapping | Original bytes/types and intermediate values versus an independent contract |
+| Lifecycle | Aliasing, use after release, reused sessions, initialization order, cleanup masking failure, shutdown interruption | Ownership, identities, acquire/release events and prerequisite readiness |
+| Control flow | Unawaited work, dropped errors, invalid transitions, wrong conditions, self-triggering effects, pagination, range bounds, nontermination | Required completion/error paths, state transitions and progress measures |
+| Concurrency | Duplicate delivery, check-then-act, ambiguous commit, commit/publish gap, lost updates, deadlocks, stale completion, scheduled-run ownership | Versions, operation IDs, real atomic boundaries and controlled happens-before order |
+| State | Cache/replica disagreement, tenant state, legacy shapes, partial batches, durability, constraint rejection, omitted default filters, diverging rule copies | Authoritative state and projections, initial data, commit/recovery boundaries |
+| Contracts | Producer/consumer drift, date/instant interpretation, dependency upgrades, cross-origin rules | Actual payloads, declared expectations and both consumer versions |
+| Integration | Stream framing, short writes, external retry semantics, native ABI boundaries, clocks, proxies, idle connections, poison messages, reconnect gaps | Bytes, completion counts, provider responses and actual layouts/ownership |
+| Security | Wrong resource/actor decision, validation/use representation gap, credential lifecycle, session cookies, input interpreted as code | Isolated authorized/denied fixtures and effective identities before effects |
+| Performance | Query amplification, retention, pool exhaustion, scheduling starvation, input growth, consumer lag, plan changes, schema locks, host limits | Comparable workload, wait ownership, operation counts and profiles |
+| Testing | Shared state, incorrect oracle, mocked-boundary gap, uncontrolled nondeterminism | Independent expected behavior and the actual failing boundary |
+| Diagnosis | Environment/artifact drift, patch chains, observer effects, source-map mismatch, effective configuration, lost fixes | Executing artifact identity, equivalent controls and original uninstrumented behavior |
 
 ## Open-world investigation
 
@@ -47,7 +47,7 @@ Do not attach undocumented runtime semantics to a language name. Discover the ex
 
 A newly encountered mechanism need not be added to the installed skill to fix the current project. Keep project evidence in authorized working notes, with inputs/conditions, commands/artifacts, results, falsifying controls, impact and generalization limits. Do not include credentials, customer data or confidential source in shared skill resources.
 
-When skill maintenance is authorized, record a verified case using [learned cases](learned-cases.md), including exact versions if relevant. For the search catalog, add an abstract **heuristic** with an applicable experiment, falsifier, verification, limits and traceable local reference. Add positive paraphrases and confusing or unrelated negative queries to the tests. Do not promote a synthetic example, documented contract or passing tool test into an empirically verified incident.
+When skill maintenance is authorized, record a verified case using [learned cases](maintenance/learned-cases.md), including exact versions if relevant. For the search catalog, add an abstract **heuristic** with an applicable experiment, falsifier, verification, limits and traceable local reference. Add positive paraphrases and confusing or unrelated negative queries to the tests. Do not promote a synthetic example, documented contract or passing tool test into an empirically verified incident.
 
 ## What all-angle coverage can establish
 
