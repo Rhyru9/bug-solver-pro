@@ -2,6 +2,8 @@
 
 Pick the stack that executes the failing path, not every stack in the repository. `python3 "<skill-root>/scripts/detect_stack.py" <project>` lists declared candidates.
 
+**Repairs in recipes are directions, not permission.** If one changes the existing flow, follow [flow changes](../12-communication.md#changing-an-existing-flow) first.
+
 **Reading order:** language guide (traps, diagnostic commands) → framework `playbook.md` (recipes) → `boundary-case.md` (one deeper trap) → `guide.md` (wider mapping) → `docs.md` (official contracts). Stop as soon as a recipe matches the evidence. A matching recipe is still a hypothesis until its probe supports it.
 
 Open a language's library traps when an ORM, queue or HTTP client owns the first wrong value. `search.py` does not index guides or library files.

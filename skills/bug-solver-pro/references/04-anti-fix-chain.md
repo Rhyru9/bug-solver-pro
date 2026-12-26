@@ -117,7 +117,7 @@ Indicator: fix B removes/neutralizes fix A, or a bug shifts between two conditio
 
 ## 8. Structural reinforcement
 
-Move enforcement from discipline to mechanisms: DB constraints, types/enums, state machines, atomic operations, boundary validation, shared calculation/format helpers, contract tests, invariant alerts. Repair **patterns**, not just instances: inspect related candidates and respect scope; use a shared mechanism only when invariants/prerequisites genuinely match.
+Move enforcement from discipline to mechanisms: DB constraints, types/enums, state machines, atomic operations, boundary validation, shared calculation/format helpers, contract tests, invariant alerts. Repair **patterns**, not just instances: inspect related candidates and respect scope; use a shared mechanism only when invariants/prerequisites genuinely match. If reinforcement changes how working cases run, propose it as a [flow change](12-communication.md#changing-an-existing-flow) instead of including it in the fix.
 
 ## 9. Short illustration (not a template)
 

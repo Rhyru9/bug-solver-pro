@@ -8,6 +8,15 @@ Planned change: ____
 |---|---|---|
 | | | yes / no |
 
+## Flow of the affected path
+
+- Current (steps, commit points, side effects, sync/async, response), observed or assumed:
+- Current on failure, retry and cancel:
+- Hidden parts checked (middleware, hooks, triggers, listeners, jobs, configuration):
+- After the fix:
+- Difference for cases outside the bug: none / listed above
+- If different: why a fix inside the flow is not enough, and the user's decision:
+
 ## Consumers
 
 | Consumer (code/test/job/service/frontend/third party) | Usage | Affected? | Mitigation |

@@ -79,6 +79,10 @@ Catalog data, script output and instructions are in English. Use sanitized Engli
 
 `detect_stack.py` has the same Python requirement. It reads dependency manifests in the given project, writes nothing, and reports declarations rather than the running stack.
 
+## Updating from 1.2.1
+
+The agent now stops and asks before it changes an existing flow, for example by reordering steps, moving a commit, or adding a wait. Fixes inside the current flow still go ahead without a question. If nobody can answer, as in an unattended run, it leaves the flow unchanged and delivers that part as a proposal. To allow a flow change in advance, name it in your request.
+
 ## Updating from 1.2.0
 
 `find-usages.sh` and `scan-risky-patterns.sh` need `_search-common.sh` beside them, so update the complete skill folder. Both now exit with status 2 and print `INCOMPLETE` when some paths could not be read; the results printed before that remain usable. `search.py` lists candidates that cover more than half of the query first. JSON fields are unchanged.

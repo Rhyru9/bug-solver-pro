@@ -14,6 +14,8 @@ Map the atomic unit, commit/durability points, rollback, nested transactions/sav
 
 After-commit hooks can prevent effects before commit, but crashes between commit and delivery still require analysis. Outboxes can persist delivery intent with state, but publishers/consumers still need failure and redelivery handling. Choose according to permitted loss/duplication, not because a pattern sounds safe.
 
+Moving a commit, publish or acknowledgment, or adding an outbox or queue, changes the flow of working cases. Present it as a [flow change](12-communication.md#changing-an-existing-flow) before editing.
+
 Compensation is not atomic rollback across services; it can fail or remain incomplete. Explain intermediate state, recovery, and invariants that must continue to hold.
 
 ## Unknown outcomes
