@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.1
 
 - Redesign the README: install command first, a signal-trace header, a workflow diagram, and collapsible install details. The images have light and dark versions and ship in the plugin ZIP.
 - Check image and HTML link targets in the package check, and reject links that leave the standalone skill.
