@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- Redesign the README: install command first, a signal-trace header, a workflow diagram, and collapsible install details. The images have light and dark versions and ship in the plugin ZIP.
+- Check image and HTML link targets in the package check, and reject links that leave the standalone skill.
+- `detect_stack.py`: fix quadratic patterns that could hang on a manifest with many blank lines; keep going past a locked subfolder or deeply nested JSON; recognize `axum.workspace = true`, `dev-requirements.txt`, `requirements/*.txt`, `gems.rb` and EF Core; ignore `// indirect` Go modules and Gradle block comments.
+- `search.py`: rank candidates that cover the query above one rare matching word, so `--plan` no longer drops them; ignore contractions such as "doesn't"; match `cookies`, `cancelled` and `added` to their base words; accept spellings such as `Express.js`, `Vue 3` and `ASP.NET`; no longer crash on a console that cannot show a character.
+- `find-usages.sh`: no longer abort on invalid UTF-8; add PascalCase and UPPER_CASE variants, split `HTTPServer`, and drop repeated sections; shorten very long lines.
+- `find-usages.sh` and `scan-risky-patterns.sh`: share one exclusion list for `rg` and `grep`; exclude credential-like names in any letter case and in folders; keep results when a file is unreadable, but report the search as incomplete with exit status 2.
+- `co-change.sh` and `file-history.sh`: treat paths such as `app/[id]/page.tsx` literally, follow renames, and warn about shallow clones, whose oldest commit looked like coupling with every file. `file-history.sh` rejects an invalid count.
+- Release ZIPs no longer include hidden files such as `.env` from a local checkout.
+
 ## 1.2.0
 
 - Rewrite `SKILL.md` as six steps with a gate and one next reference each, a depth table, and routes for stalled investigations. It is about 40% shorter.

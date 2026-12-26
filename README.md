@@ -1,30 +1,49 @@
-# bug-solver-pro
+<p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
+  <img src="assets/hero-light.svg" alt="bug-solver-pro. Find where it breaks. Prove why. Then fix it. A signal trace shows one webhook request, a lost reply, and a retry that sends the notification twice. The second notification is marked as the first wrong point." width="100%">
+</picture>
+</p>
 
-`bug-solver-pro` gives a coding agent a way to investigate backend and application logic bugs: trace the failing path, test an explanation, then verify the repair. It combines a debugging workflow with local framework playbooks and searchable diagnostic knowledge.
+[![Release](https://img.shields.io/github/v/release/Rhyru9/bug-solver-pro?color=0969DA)](https://github.com/Rhyru9/bug-solver-pro/releases/latest) [![Tests](https://github.com/Rhyru9/bug-solver-pro/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Rhyru9/bug-solver-pro/actions/workflows/tests.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-0969DA)](LICENSE)
 
-Consider a webhook that sends the same notification twice. The first request may have committed successfully before its response was lost. A retry then repeats the effect. To choose a repair, the agent needs to distinguish two submissions from two attempts at the same operation, find where the duplicate becomes possible, and check what happens after a crash.
+A skill that teaches your coding agent to investigate a bug before it changes the code. It works in Claude Code, Codex and [other agents](COMPATIBILITY.md).
 
-This skill guides that investigation. Use it for incorrect results, inconsistent state, races, failed integrations, resource problems, and bugs that return after an apparently successful patch. Its scope is debugging existing behavior; new feature planning belongs elsewhere.
+```bash
+npx skills add Rhyru9/bug-solver-pro --skill bug-solver-pro
+```
 
-## How an investigation works
-
-Start by giving the agent the failure you observed and the behavior you expected. For the webhook example, that might be:
+Then describe the failure and what should have happened:
 
 > Replaying the same webhook sends another notification. Each event should notify once. Use bug-solver-pro to investigate, fix it, and verify retry behavior.
 
-The workflow asks the agent to follow the operation through its real entrypoint, database changes, queue, and external effects. It separates the logical event from individual delivery attempts, then looks for the first boundary where the promised behavior breaks.
+[How it works](#how-an-investigation-works) · [Supported stacks](#supported-stacks) · [Install options](#install-from-github) · [Search tools](#structured-diagnostic-tooling) · [Limits](#what-it-does-not-promise)
 
-A candidate explanation needs a useful test. The agent might replay one event with a lost acknowledgement after the first effect, then inspect durable state and notification counts. A passing test only rules out that explanation when the relevant retry occurred and the test could detect a duplicate.
+## How an investigation works
 
-Once the evidence supports a cause, the agent repairs the boundary that owns the invariant and checks the original trigger, nearby valid behavior, and relevant failure paths. For this example, recording an operation key after sending the notification would still leave a crash window. The repair has to account for the actual transaction and delivery guarantees.
+<p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/workflow-dark.svg">
+  <img src="assets/workflow-light.svg" alt="Six steps separated by gates: Define, Map, Prove, Impact, Fix, Verify. If a probe disagrees, go from Prove back to Map. If the original case still fails, go from Verify back to Prove." width="100%">
+</picture>
+</p>
 
-The result should explain the cause, the change, what was tested, and what remains uncertain. When reproduction is unavailable, the agent can work from incident evidence and report a candidate fix with its limits.
+Each step has a condition the agent must meet before it moves on. Here they are for the webhook in the first picture:
 
-## Knowledge for your stack
+| Step | What the agent must show | In the webhook example |
+|---|---|---|
+| **Define** | How a correct result will be recognized | One event produces one notification |
+| **Map** | The first point where something is wrong | The retry reaches the send step again |
+| **Prove** | An experiment that could have disproved the cause | Lose the reply after sending, retry, count notifications |
+| **Impact** | Everything that depends on the behavior | Other event types, queued retries, stored delivery records |
+| **Fix** | Why the change prevents the cause, not only the symptom | Claim the event before sending, and handle a crash in between |
+| **Verify** | The original case failing before and passing after | Replay, parallel delivery, and a crash between the two writes |
 
-Framework playbooks make that workflow concrete. They cover traps such as Spring calls bypassing transaction advice, React drafts following the wrong list keys, Django bulk writes skipping model hooks, and an Express parser consuming bytes needed for webhook verification.
+You get the cause, the change, what was tested, and what is still uncertain. If the bug cannot be reproduced, the agent works from the available evidence and says so.
 
-Each framework has local recipes with a mechanism, a probe, observations that would contradict it, repair options, and regression checks. A deeper boundary case examines an additional trap and the tempting fixes that can make it worse. Official documentation supports unresolved contracts and version differences.
+Use it for wrong results, inconsistent state, races, failed integrations, slow or leaking code, and bugs that come back after a fix. It is not meant for planning new features.
+
+## Supported stacks
 
 | Language | Frameworks and libraries with local guidance |
 |---|---|
@@ -37,102 +56,123 @@ Each framework has local recipes with a mechanism, a probe, observations that wo
 | Rust | Axum, Actix Web |
 | Ruby | Rails |
 
-The [stack index](skills/bug-solver-pro/references/languages/index.md) leads to 135 techniques across these 22 modules. A shared catalog adds 79 diagnostic patterns, while 20 observation angles help investigate bugs outside the recorded examples. For an unfamiliar stack, the workflow starts from its actual execution and dependency semantics.
+**What is inside**
 
-These are authored techniques supported by contracts and specific probes. The [coverage audit](skills/bug-solver-pro/references/maintenance/gap-audit.md) and [data audit](skills/bug-solver-pro/references/maintenance/data-audit.md) record their evidence and remaining gaps. Executed FastAPI and SQLite fixtures check a few bounded cases; they do not establish debugging quality for every framework, version, or agent.
+- **135 techniques** for these 22 modules, each with a cause, a test that can rule it out, and a repair. Start at the [stack index](skills/bug-solver-pro/references/languages/index.md).
+- **79 diagnostic patterns** that apply to any stack, such as duplicate delivery, stale caches and lost updates.
+- **20 observation angles** for bugs that match nothing in the catalog.
+- **A guide for each of the eight languages**, with common traps, diagnostic commands, and traps in popular ORM, queue and HTTP libraries.
 
-## Install from GitHub
+Your stack is not listed? The workflow still applies. The agent then starts from how your code actually runs instead of borrowing rules from a similar framework.
 
-Run the installer from the application project where you want to use the skill. It requires Node.js and npm; `npx` fetches the [Skills CLI](https://github.com/vercel-labs/skills), which installs the skill from this repository.
+<a id="install-from-github"></a>
+
+## Install
+
+**Any supported agent.** Run this in the project where you want the skill. It needs Node.js; `npx` fetches the [Skills CLI](https://github.com/vercel-labs/skills).
 
 ```bash
-# Install for the current project and select your agents
-npx skills add Rhyru9/bug-solver-pro --skill bug-solver-pro
-
-# Or install for the current user across projects
-npx skills add Rhyru9/bug-solver-pro --skill bug-solver-pro --global
+npx skills add Rhyru9/bug-solver-pro --skill bug-solver-pro            # this project
+npx skills add Rhyru9/bug-solver-pro --skill bug-solver-pro --global   # all your projects
 ```
 
-<a id="install-for-multiple-agents"></a>
-
-To select agents without prompts, append `--agent codex claude-code --yes`. The installer supports other hosts too; [COMPATIBILITY.md](COMPATIBILITY.md) explains their target names, locations, and activation. Add `--copy` if you want copied files rather than symlinks.
-
-<a id="install-from-a-local-clone"></a>
-
-If you are developing this repository, run `npx skills add /path/to/bug-solver-pro --skill bug-solver-pro` from the destination application project. Install the complete skill folder so its data, scripts, and relative references travel together.
-
-## After install
-
-<a id="verify-and-use"></a>
-
-Ask your agent to use `bug-solver-pro` with a concrete failure, as in the webhook example above. Direct skill installations use `$bug-solver-pro` in Codex and `/bug-solver-pro` in Claude Code. Other hosts have their own discovery and invocation rules.
-
-You can check project installations with `npx skills list`, or user installations with `npx skills list --global`. If the skill is missing from the agent's session, follow its reload/discovery steps in [COMPATIBILITY.md](COMPATIBILITY.md).
-
-Python is optional for the written workflow. The agent can inspect the local guides and use the application's existing tools without running the bundled search.
-
-## Claude Code plugin and marketplace
-
-Claude Code users can also install the same skill through this repository's marketplace:
+**Claude Code plugin.** Use this instead of the command above, not in addition to it.
 
 ```bash
 claude plugin marketplace add Rhyru9/bug-solver-pro
 claude plugin install bug-solver-pro@rhyru9-skills
 ```
 
-This route uses `/bug-solver-pro:bug-solver-pro`. Add `--scope project` to the install command for project scope. Choose either the direct skill or the marketplace plugin so the workflow has one installation source. See [Claude's marketplace guide](https://code.claude.com/docs/en/plugin-marketplaces) for host-specific behavior.
+| Installed with | Call it with |
+|---|---|
+| Skills CLI, in Claude Code | `/bug-solver-pro` |
+| Skills CLI, in Codex | `$bug-solver-pro` |
+| Claude Code plugin | `/bug-solver-pro:bug-solver-pro` |
 
-## Structured diagnostic tooling
+<details>
+<summary><strong>More install options and troubleshooting</strong></summary>
 
-The optional search runs locally with Python 3.9+ and its standard library. Replace `<skill-root>` with the installed directory containing `SKILL.md`; run the script through that path from the application you are debugging.
+- <a id="install-for-multiple-agents"></a>**Choose agents without prompts:** add `--agent codex claude-code --yes`.
+- **Copy files instead of linking them:** add `--copy`.
+- **Install the plugin for one project:** add `--scope project` to `claude plugin install`.
+- <a id="install-from-a-local-clone"></a>**Install from a local clone:** run `npx skills add /path/to/bug-solver-pro --skill bug-solver-pro` in the target project.
+- <a id="verify-and-use"></a>**Check the installation:** run `npx skills list`, with `--global` for a user installation.
+- **The agent does not see the skill:** follow the reload steps in [COMPATIBILITY.md](COMPATIBILITY.md), which also lists other agents and their folders.
 
-```bash
-python3 "<skill-root>/scripts/detect_stack.py" .
-python3 "<skill-root>/scripts/search.py" "duplicate webhook retry" --plan
-python3 "<skill-root>/scripts/search.py" "body signature whitespace" --framework Express --json
-python3 "<skill-root>/scripts/search.py" "unexplained boundary failure" --explore
-```
+Always install the complete skill folder; its guides, data and scripts refer to each other.
 
-`detect_stack.py` lists the frameworks declared in a project and the local files to read for each. It reads manifests only, so it does not prove which framework is running.
+</details>
 
-Use a few sanitized English symptom terms. Search returns shared mechanisms and matching local framework sections. `--framework` restricts recipe leads to the named stack and includes its full local playbook. `--plan` adds candidate experiments; `--explore` supplies observation angles without generating hypotheses. If your interpreter is named `python` or `py -3`, use that instead.
+<details>
+<summary><strong>Update or remove</strong></summary>
 
-A search result is a lead to inspect. Scores measure word overlap, and a strong match still needs code and evidence. JSON keeps shared-catalog status separate from `framework_matches`, so a missing shared pattern can coexist with a useful framework recipe. The [tooling reference](skills/bug-solver-pro/references/17-structured-tooling.md) describes the output, filters, and limits.
-
-## Upgrade and remove
-
-For a Skills CLI installation, update from the destination project or the appropriate user scope:
+Skills CLI (add `--global` to remove a user installation):
 
 ```bash
 npx skills update
 npx skills remove bug-solver-pro
 ```
 
-Use `--global` when removing a user-level installation. Installer commands follow the current Skills CLI; the older `skills@1.7.2` examples in the compatibility guide provide a pinned reference.
-
-For a marketplace installation, refresh its catalog, update the plugin, then restart Claude Code:
+Claude Code plugin (restart Claude Code after updating):
 
 ```bash
 claude plugin marketplace update rhyru9-skills
 claude plugin update bug-solver-pro@rhyru9-skills
+claude plugin uninstall bug-solver-pro@rhyru9-skills
 ```
 
-Package version 1.2.0 keeps the skill name, installation layout, existing search flags, shared data schema, and shared result fields. Some reference files moved; see the [compatibility guide](COMPATIBILITY.md#updating-from-11x). JSON consumers should tolerate additional fields. Reinstall or update the whole skill rather than copying individual new scripts into an older installation.
+Some reference files moved in 1.2.0. If you link to them, see [updating from 1.1.x](COMPATIBILITY.md#updating-from-11x).
 
-## Extend the skill
+</details>
+
+<a id="structured-diagnostic-tooling"></a>
+
+## Search tools
+
+The agent can read the guides directly, so these scripts are optional. They run locally with Python 3.9 or later and need no packages.
+
+```console
+$ python3 "<skill-root>/scripts/search.py" "duplicate webhook retry"
+
+## duplicate-delivery: Duplicate webhook or job effects [concurrency; heuristic]
+Matched terms: duplicate, retry, webhook | Query coverage: 100% | Quality: matched
+Experiment: In an isolated test replay one operation identity twice, including a lost
+  acknowledgement after the first effect; inspect durable state and effect counts.
+Falsifies: A reliable trace shows distinct legitimate operation identities or exactly
+  one effect for the replayed identity at every relevant boundary.
+```
+
+The output above is shortened. `<skill-root>` is the installed folder that contains `SKILL.md`.
+
+| Command | What it does |
+|---|---|
+| `detect_stack.py .` | Lists the frameworks a project declares and which guides to read |
+| `search.py "<symptoms>"` | Finds matching patterns and framework techniques |
+| `search.py "<symptoms>" --framework Express` | Limits techniques to one framework and prints its playbook |
+| `search.py "<symptoms>" --plan` | Adds experiments to try |
+| `search.py "<symptoms>" --explore` | Suggests other angles when nothing fits |
+
+Describe the symptom in a few English words and leave out private data. Add `--json` for machine-readable output. The [tooling reference](skills/bug-solver-pro/references/17-structured-tooling.md) covers every option.
+
+## What it does not promise
+
+- **A search result is a lead, not a diagnosis.** Scores measure matching words. The agent still has to test the cause in your code.
+- **Not every technique was run on real software.** Some rest on official documentation only. The [coverage audit](skills/bug-solver-pro/references/maintenance/gap-audit.md) says which, and the [data audit](skills/bug-solver-pro/references/maintenance/data-audit.md) lists the remaining gaps.
+- **It has not been measured against other approaches.** The tests check the data, search and packaging, not how well an agent debugs.
 
 <a id="skill-contents"></a>
 
-The entrypoint is [SKILL.md](skills/bug-solver-pro/SKILL.md). It walks through six steps, each with a condition to meet before moving on. Shared reasoning lives in `references/`; material for maintainers is in `references/maintenance/`; language and framework guides live beneath `references/languages/`. Framework retrieval metadata lives in `data/frameworks/<language>/<framework>/recipes.json` and points to the local Markdown that owns the technique.
+## Contributing
 
-To add coverage, start with a concrete debugging gap and the [module template](skills/bug-solver-pro/references/maintenance/stack-module-template.md). Include a discriminator, repair tradeoffs, verification, and evidence limits. Update the index when changing a recipe's heading. The [.github contributor guide](.github/CONTRIBUTING.md) covers data contracts, validation, and building installable ZIPs.
+Found a wrong result or a missing case? [Open an issue](https://github.com/Rhyru9/bug-solver-pro/issues). To add a technique, start from a real debugging gap and follow the [contributor guide](.github/CONTRIBUTING.md) and [module template](skills/bug-solver-pro/references/maintenance/stack-module-template.md).
 
-Report a bug or missing diagnostic angle in [GitHub issues](https://github.com/Rhyru9/bug-solver-pro/issues). Changes are recorded in [CHANGELOG.md](CHANGELOG.md).
+| Path | Contents |
+|---|---|
+| [SKILL.md](skills/bug-solver-pro/SKILL.md) | The workflow the agent follows |
+| [references/](skills/bug-solver-pro/references) | Shared reasoning, plus language and framework guides |
+| [data/](skills/bug-solver-pro/data) | Searchable patterns and indexes |
+| [CHANGELOG.md](CHANGELOG.md) | What changed in each version |
 
-## Community standards
+Please follow the [Code of Conduct](CODE_OF_CONDUCT.md). Report vulnerabilities privately through the [Security Policy](SECURITY.md).
 
-Please follow the [Code of Conduct](CODE_OF_CONDUCT.md). To report a vulnerability privately, see the [Security Policy](SECURITY.md).
-
-## License
-
-[MIT](LICENSE), copyright (c) 2026 Rhyru9. The license is also bundled in the standalone [skill folder](skills/bug-solver-pro/LICENSE).
+[MIT](LICENSE) © 2026 Rhyru9
