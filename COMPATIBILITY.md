@@ -75,9 +75,13 @@ Catalog data, script output and instructions are in English. Use sanitized Engli
 
 `scan-risky-patterns.sh` additionally requires `timeout` or `gtimeout`. It fails explicitly if that dependency is missing or a search fails. The scan skips credential-like names such as `.env`, `*.pem`, and paths containing `secret` or `credential`. Native Windows requires a Bash environment such as WSL or Git Bash plus the required utilities. Where these are unavailable, use the agent's IDE search, language server, or debugger as the skill already instructs.
 
-`find-usages.sh` treats symbols literally, skips the same credential-like names, and distinguishes tool failure from no matches. `co-change.sh` handles terminated commit records and valid empty results; paths requiring Git quoting or historical names across renames still need manual review. The current suite checks these helpers on local fixtures, not every OS or Git/search-tool variant.
+`find-usages.sh` treats symbols literally, skips the same credential-like names, and distinguishes tool failure from no matches. `co-change.sh` handles terminated commit records and valid empty results; paths requiring Git quoting still need manual review, and a shallow clone produces a warning because its history is incomplete. The current suite checks these helpers on local fixtures, not every OS or Git/search-tool variant.
 
 `detect_stack.py` has the same Python requirement. It reads dependency manifests in the given project, writes nothing, and reports declarations rather than the running stack.
+
+## Updating from 1.2.0
+
+`find-usages.sh` and `scan-risky-patterns.sh` need `_search-common.sh` beside them, so update the complete skill folder. Both now exit with status 2 and print `INCOMPLETE` when some paths could not be read; the results printed before that remain usable. `search.py` lists candidates that cover more than half of the query first. JSON fields are unchanged.
 
 ## Updating from 1.1.x
 

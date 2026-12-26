@@ -1,12 +1,15 @@
 """Regression floor for symptom phrasing. The phrasings were written before their first run and were
 not used to tune keywords; they measure retrieval only, not diagnosis. Do not add keywords just to pass one."""
 
+import os
 from pathlib import Path
+import subprocess
 import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills/bug-solver-pro/scripts"))
-from core import search, stem
+from core import investigation_plan, search, stem, words
+from frameworks import framework_context
 from recipe_index import search_recipes
 
 PHRASINGS = [
@@ -161,12 +164,41 @@ class RetrievalQualityTests(unittest.TestCase):
 
     def test_inflections_share_a_form_without_merging_distinct_words(self):
         for group in ("retry retries retried retrying", "cache caches cached", "stop stopped stopping",
-                      "write writes written", "alias aliases aliasing", "status statuses", "send sent"):
+                      "write writes written", "alias aliases aliasing", "status statuses", "send sent", "cookie cookies", "add adds added adding",
+                      "cancel cancels cancelled cancelling", "control controlled", "call called calling", "install installed"):
             with self.subTest(group=group):
                 self.assertEqual(len({stem(word) for word in group.split()}), 1)
         for pair in ("string str", "date data", "class clash", "need ned", "process proceed"):
             with self.subTest(pair=pair):
                 self.assertEqual(len({stem(word) for word in pair.split()}), 2)
+
+    def test_contractions_do_not_dilute_a_query(self):
+        for text in ("session doesn't persist", "session doesn’t persist", "the user's session can't persist"):
+            with self.subTest(text=text):
+                self.assertEqual([word for word in words(text) if word != "user"], ["session", "persist"])
+
+    def test_covered_candidate_is_not_hidden_by_one_rare_word(self):
+        result = search("provider queue missed")
+        qualities = [row["match_quality"] for row in result["results"]]
+        self.assertEqual((result["status"], qualities[0]), ("matched", "matched"))
+        self.assertIn("weak_match", qualities)
+        self.assertEqual([row["pattern_id"] for row in investigation_plan(result)["hypotheses"]], [result["results"][0]["id"]])
+
+    def test_common_framework_spellings_resolve(self):
+        for name, slug in {"Express.js": "express", "Nuxt 3": "nuxt", "vue3": "vue", "SpringBoot": "spring", "ASP.NET": "aspnet-core",
+                           "EF Core": "aspnet-core", "fast-api": "fastapi", "Next.js 15": "nextjs", "Rails 8": "rails"}.items():
+            with self.subTest(name=name):
+                self.assertEqual(framework_context(name)["framework"], slug)
+        with self.assertRaises(ValueError):
+            framework_context("8")
+
+    def test_legacy_console_encoding_does_not_crash(self):
+        script = Path(__file__).resolve().parents[1] / "skills/bug-solver-pro/scripts/search.py"
+        for encoding in ("cp1252", "ascii"):
+            result = subprocess.run([sys.executable, "-B", str(script), "重复 webhook retry"], capture_output=True,
+                                    env={**os.environ, "PYTHONIOENCODING": encoding, "PYTHONUTF8": "0"})
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn(b"duplicate-delivery", result.stdout)
 
     def test_reported_terms_keep_the_words_of_the_query(self):
         result = search("deadlocks quuxes")

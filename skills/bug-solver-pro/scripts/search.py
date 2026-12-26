@@ -5,7 +5,7 @@ import argparse
 import json
 import sys
 
-from core import DOMAINS, exploration_plan, investigation_plan, search
+from core import DOMAINS, exploration_plan, investigation_plan, search, tolerate_console_encoding
 from frameworks import framework_context
 from recipe_index import search_recipes
 
@@ -79,6 +79,7 @@ def main():
     mode.add_argument("--explore", action="store_true", help="Explore boundary questions even for unrecorded mechanisms")
     parser.add_argument("--json", action="store_true", help="Machine-readable output")
     args = parser.parse_args()
+    tolerate_console_encoding()
     try:
         result = search(args.query, args.domain, args.max_results)
         if args.explore:

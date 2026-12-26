@@ -5,6 +5,7 @@ import json
 import math
 from pathlib import Path
 import re
+import sys
 
 SKILL_ROOT = Path(__file__).resolve().parent.parent
 CATALOG_PATH = SKILL_ROOT / "data" / "patterns.json"
@@ -18,13 +19,18 @@ FIELDS = {
 STOPWORDS = frozenset("""
 a an the is are was were be been being to of in on at for and or but with from by as into it its this that these those
 i we you my our your their they there which who what why how when while then than not no only also just very still
-has have had do does did can could will would should after before during
+has have had do does did can could will would should after before during use uses used using
 bug bugs error errors problem problems issue issues please fix investigate
 """.split())
 # Irregular forms that suffix rules cannot reach.
 IRREGULAR = {"sent": "send", "ran": "run", "broke": "break", "broken": "break", "wrote": "write",
              "written": "write", "kept": "keep", "hung": "hang", "froze": "freeze", "frozen": "freeze",
-             "slower": "slow", "alias": "alias"}
+             "slower": "slow", "lost": "lose", "died": "die", "dying": "die",
+             "cookies": "cookie", "zombies": "zombie"}
+# Final 'll' is doubled only by inflection here, unlike in 'call' or 'install'.
+DOUBLED_L = {"cancell": "cancel", "controll": "control", "labell": "label", "modell": "model", "signall": "signal"}
+# "doesn't" carries no symptom, and "user's" must count as "user".
+CONTRACTIONS = re.compile(r"\b[a-z]+n['’]t\b|(?<=\w)['’](?:s|re|ll|ve|d|m)\b")
 
 
 def load_json(path):
@@ -41,17 +47,22 @@ def load_json(path):
         return json.load(stream, object_pairs_hook=unique_object)
 
 
+def tolerate_console_encoding():
+    """Escape characters a legacy console cannot show; crashing would hide the whole result."""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="backslashreplace")
+
+
 def words(text):
-    return [term for term in re.findall(r"[^\W_]+", text.lower(), re.UNICODE)
+    return [term for term in re.findall(r"[^\W_]+", CONTRACTIONS.sub(" ", text.lower()), re.UNICODE)
             if term not in STOPWORDS]
 
 
 def stem(term):
     """Fold common English inflections so 'deadlocks' reaches 'deadlock'; not a synonym model."""
-    if term in IRREGULAR:
-        term = IRREGULAR[term]
-        return term[:-1] if term.endswith("e") else term
-    if len(term) <= 3 or not (term.isascii() and term.isalpha()):
+    term = IRREGULAR.get(term, term)
+    if term == "alias" or len(term) <= 3 or not (term.isascii() and term.isalpha()):
         return term
     if term.endswith(("ies", "ied")) and len(term) > 4:
         return term[:-3] + "y"
@@ -62,7 +73,9 @@ def stem(term):
         if (term.endswith(suffix) and not term.endswith("eed") and len(base) >= 3
                 and re.search(r"[aeiouy]", base)):
             term = base
-            if term[-1] == term[-2] and term[-1] not in "lsz":
+            term = DOUBLED_L.get(term, term)
+            # 'add' and 'err' end in a double letter of their own.
+            if len(term) > 3 and term[-1] == term[-2] and term[-1] not in "lsz":
                 term = term[:-1]
             break
     return term[:-1] if len(term) > 3 and term.endswith("e") else term
@@ -191,7 +204,8 @@ def search(query, domain=None, limit=3, patterns=None, framework=None):
         match_quality = "weak_match" if len(query_terms) < 2 or coverage <= 0.5 else "matched"
         results.append({**row, "score": round(score, 4), "matched_terms": [spoken[term] for term in matched],
                         "query_coverage": round(coverage, 4), "match_quality": match_quality})
-    results.sort(key=lambda row: (-row["score"], row["id"]))
+    # One rare word can outscore a row that covers most of the query; a real candidate still comes first.
+    results.sort(key=lambda row: (row["match_quality"] != "matched", -row["score"], row["id"]))
     status = "no_match"
     if results:
         # A small overlap is a retrieval lead, not a ready-made hypothesis.

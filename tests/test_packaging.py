@@ -18,7 +18,7 @@ from check_package import check_package
 class PackagingTests(unittest.TestCase):
     def fixture(self, destination):
         root = Path(destination)
-        for directory in ("skills", ".claude-plugin", ".github"):
+        for directory in ("skills", ".claude-plugin", ".github", "assets"):
             shutil.copytree(ROOT / directory, root / directory)
         for filename in ("LICENSE", "README.md", "COMPATIBILITY.md", "CHANGELOG.md", "CODE_OF_CONDUCT.md", "SECURITY.md"):
             shutil.copy2(ROOT / filename, root / filename)
@@ -52,6 +52,7 @@ class PackagingTests(unittest.TestCase):
             ("skills/bug-solver-pro/SKILL.md", "`references/maintenance/`", "`references/removed-file.md`"),
             ("skills/bug-solver-pro/references/11-symptom-to-cause.md", "`poison-message`", "`renamed-message`"),
             ("README.md", " diagnostic patterns", " other patterns"),
+            ("README.md", "assets/hero-dark.svg", "assets/removed.svg"),
             ("skills/bug-solver-pro/references/languages/go/guide.md", "## Commands that settle a question", "## Commands"),
             ("skills/bug-solver-pro/references/languages/ruby/libraries.md", "[Docs](https://", "[Docs](http://"),
         ]
@@ -102,6 +103,25 @@ class PackagingTests(unittest.TestCase):
                     check_package(extracted)
                     plugin = json.loads((extracted / ".claude-plugin/plugin.json").read_text())
                     self.assertEqual(plugin["name"], "bug-solver-pro")
+
+    def test_link_out_of_the_standalone_skill_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = self.fixture(directory)
+            entry = root / "skills/bug-solver-pro/SKILL.md"
+            entry.write_text(entry.read_text(encoding="utf-8") + "\n[Readme](../../README.md)\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "standalone skill"):
+                check_package(root)
+
+    def test_hidden_files_are_not_shipped(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = self.fixture(Path(directory) / "source")
+            (root / "skills/bug-solver-pro/.env").write_text("PRIVATE=fixture\n")
+            for artifact in build_release(Path(directory) / "output", root):
+                with zipfile.ZipFile(artifact) as bundle:
+                    self.assertFalse([name for name in bundle.namelist() if name.endswith(".env")])
+                    self.assertTrue([name for name in bundle.namelist() if name.endswith("SKILL.md")])
+            with self.assertRaises(ValueError):
+                build_release(root / "assets/output", root)
 
     def test_existing_artifacts_are_not_overwritten(self):
         with tempfile.TemporaryDirectory() as directory:

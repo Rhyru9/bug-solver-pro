@@ -1,15 +1,17 @@
 """Stack detection reports declarations only and never hides what it could not read."""
 
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 SKILL = Path(__file__).resolve().parents[1] / "skills/bug-solver-pro"
 sys.path.insert(0, str(SKILL / "scripts"))
-from detect_stack import RULES, detect
+from detect_stack import RULES, declared_dependencies, detect
 
 
 class DetectStackTests(unittest.TestCase):
@@ -41,6 +43,12 @@ class DetectStackTests(unittest.TestCase):
             ("go.mod", "module example.com/a\nrequire github.com/gin-gonic/gin v1.10.0\n", {"gin"}),
             ("Cargo.toml", '[dependencies]\naxum = "0.8"\n', {"axum"}),
             ("Cargo.toml", '[dependencies.actix-web]\nversion = "4"\n', {"actix-web"}),
+            ("Cargo.toml", "[dependencies]\naxum.workspace = true\n", {"axum"}),
+            ("dev-requirements.txt", "flask\n", {"flask"}),
+            ("requirements/prod.txt", "django==5\n", {"django"}),
+            ("Data.csproj", '<PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />', {"aspnet-core"}),
+            ("build.gradle", "sources = 'src/**/*.java'\nimplementation 'org.springframework.boot:x:3'\n", {"spring"}),
+            ("gems.rb", "gem 'rails'\n", {"rails"}),
             ("Gemfile", "source 'https://rubygems.org'\ngem 'rails', '~> 8.0'\n", {"rails"}),
         ]
         for name, text, expected in cases:
@@ -55,6 +63,9 @@ class DetectStackTests(unittest.TestCase):
             ("App.csproj", '<Project Sdk="Microsoft.NET.Sdk"></Project>'),
             ("Gemfile", "# gem 'rails'\ngem 'rails-i18n'\n"),
             ("go.mod", "module example.com/a\n// github.com/gin-gonic/gin v1.0.0\n"),
+            ("go.mod", "module example.com/a\nrequire (\n\tgithub.com/gin-gonic/gin v1.9.0 // indirect\n)\n"),
+            ("build.gradle", "/*\nimplementation 'org.springframework.boot:x:3'\n*/\n"),
+            ("docs/notes.txt", "django\n"),
             ("Cargo.toml", '[dependencies]\naxum-extra = "0.10"\n'),
         ]
         for name, text in cases:
@@ -73,6 +84,38 @@ class DetectStackTests(unittest.TestCase):
     def test_unreadable_manifest_is_reported_instead_of_looking_empty(self):
         _, result = self.slugs({"package.json": "{broken"})
         self.assertEqual([row["manifest"] for row in result["unreadable"]], ["package.json"])
+
+    def test_hostile_manifests_are_read_in_linear_time(self):
+        size = 200_000
+        cases = {
+            "requirements.txt": "\n" * size, "pyproject.toml": "\n" * size + '"a' + " " * size, "setup.cfg": " \n" * size,
+            "Gemfile": "\n" * size, "go.mod": "\n" * size + "a." * size, "pom.xml": "<!--" * size,
+            "Cargo.toml": '"a[' * size, "build.gradle": "\n /*" * size, "App.csproj": "Sdk" + " " * size,
+        }
+        for name, text in cases.items():
+            with self.subTest(name=name):
+                start = time.perf_counter()
+                declared_dependencies(name, text)
+                self.assertLess(time.perf_counter() - start, 5)
+
+    def test_deeply_nested_json_is_reported(self):
+        found, result = self.slugs({"package.json": "[" * 200_000, "api/requirements.txt": "flask\n"})
+        self.assertEqual(found, {"flask"})
+        self.assertEqual([row["manifest"] for row in result["unreadable"]], ["package.json"])
+
+    @unittest.skipIf(not hasattr(os, "geteuid") or os.geteuid() == 0, "Needs a user that file permissions restrict")
+    def test_locked_subfolder_does_not_hide_the_rest(self):
+        with tempfile.TemporaryDirectory() as directory:
+            (Path(directory) / "package.json").write_text('{"dependencies":{"express":"5"}}')
+            locked = Path(directory) / "locked"
+            locked.mkdir()
+            locked.chmod(0)
+            try:
+                result = detect(directory)
+            finally:
+                locked.chmod(0o700)
+        self.assertEqual([row["framework"] for row in result["frameworks"]], ["express"])
+        self.assertEqual([row["manifest"] for row in result["unreadable"]], ["locked/"])
 
     def test_rules_match_the_bundled_modules_exactly(self):
         modules = {(path.parents[2].name, path.parent.name)

@@ -81,13 +81,15 @@ def check_package(root=ROOT, tag=None):
             raise ValueError(f"Unclosed code fence: {document.relative_to(root)}")
         # Exclude fenced examples from Markdown link discovery.
         prose = re.sub(r"```.*?```", "", content, flags=re.DOTALL)
-        for target in re.findall(r"\]\(([^)]+)\)", prose):
+        for target in re.findall(r"\]\(([^)]+)\)", prose) + re.findall(r'\b(?:src|srcset|href)="([^"]+)"', prose):
             target = target.strip().strip("<>")
             if urlsplit(target).scheme or target.startswith("#"):
                 continue
             path = unquote(target.split("#", 1)[0])
             if not (document.parent / path).exists():
                 raise ValueError(f"Broken link in {document.relative_to(root)}: {target}")
+            if document.is_relative_to(skill) and not (document.parent / path).resolve().is_relative_to(skill):
+                raise ValueError(f"Link leaves the standalone skill in {document.relative_to(root)}: {target}")
         # Backticked file names are routes for an agent too, so they must not go stale after a move.
         if document.is_relative_to(skill):
             for name in re.findall(r"`((?:references|templates|scripts|data)/[\w./-]+\.(?:md|py|sh|json)|[0-9]{2}-[\w-]+\.md)`", prose):
