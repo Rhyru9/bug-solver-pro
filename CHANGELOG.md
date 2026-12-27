@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Make two diagnostic hints safer: for a secret setting, report only whether it is set, never a redacted value; stop an instance only in an isolated environment.
+
 ## 1.3.0
 
 - Protect the existing flow: record it before editing, fix inside it when possible, and ask the user before changing step order, adding a wait or lock in any component, or changing commit points, side effects, synchronous behavior, error handling or responses. `search.py --plan` repeats the reminder. The finish checklist and report template now cover it.
