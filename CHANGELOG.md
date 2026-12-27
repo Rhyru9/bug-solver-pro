@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.1
 
 - Make two diagnostic hints safer: for a secret setting, report only whether it is set, never a redacted value; stop an instance only in an isolated environment.
 
