@@ -1455,7 +1455,7 @@
       "signals": "A setting or environment variable is present but ignored, missing in one container, or not applied until restart.",
       "keywords": "configuration config setting environment variable env missing undefined ignored reload not applied precedence default override container restart secret",
       "mechanism": "Precedence, scope, naming, type parsing, build-time inlining or caching makes the effective value differ from the edited one.",
-      "experiment": "Report the source and a redacted form of the effective value inside the failing process, then trace the order in which sources are applied.",
+      "experiment": "Inside the failing process, report which source supplies the setting and whether it matches the intended value, then trace the order in which sources are applied. For a secret, report only whether it is set.",
       "falsifies": "The failing process uses the intended value from the intended source; inspect how the value is consumed.",
       "verification": "Check absent, empty, invalid and overridden values, plus reload or restart behavior.",
       "limits": "Never print secret values. A silent default can hide missing configuration; decide whether startup should fail.",

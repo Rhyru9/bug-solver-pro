@@ -37,13 +37,13 @@ Quick investigation prompts. Each row is a **hypothesis to test**, not a conclus
 | Connection reset after idle time | Pooled connection already closed by peer or firewall | Compare pool lifetime with every idle timeout |
 | Queue stuck on one message | Permanent failure retried without a terminal outcome | Trace attempts and progress of the next message |
 | Queue backlog keeps growing | Arrival exceeds completion, uneven partitions, retries | Measure arrival, completion and time per partition |
-| Work lost during deploy or restart | Exit before accepted work completes or is requeued | Stop an instance during one marked operation |
+| Work lost during deploy or restart | Exit before accepted work completes or is requeued | In an isolated environment, stop an instance during one marked operation |
 | Client stale after reconnect | Events lost between disconnect and resubscribe | Number events; reconnect and compare |
 | One query slow without a code change | Changed plan, statistics, parameter value or type conversion | Compare actual plans and row estimates |
 | Requests stall during a migration | Schema lock and queued statements | Inspect lock holders and waiters |
 | Process killed or writes fail without an application error | Memory, disk, descriptor or container limit | Read exit reason and usage against the limit |
 | Behavior changed after an upgrade | Changed default, error type, ordering or transitive dependency | Diff resolved versions; change one package |
-| Setting has no effect | Precedence, naming, parsing, build-time value, missing restart | Report the source and redacted effective value in the process |
+| Setting has no effect | Precedence, naming, parsing, build-time value, missing restart | In the process, report the source and whether it matches the intended value; for a secret, only whether it is set |
 | Values in the wrong column or parameter | Positional binding, header or delimiter drift | Send distinguishable marker values |
 | Wrong sort order or failed equality | String versus number, collation, case, inconsistent comparator | Compare the failing pair in each layer |
 | Quote or special character breaks an operation | Input concatenated into a query, command or template | Inspect the final statement and bound values |
